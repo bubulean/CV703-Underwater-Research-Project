@@ -1,0 +1,7 @@
+/src/data/duo/DUO/annotations/*
+/src/data/duo/DUO/images/*
+/src/data/uvot400/train/*
+/src/data/uvot400/test/*
+/src/data/urpc/train/*
+/src/data/urpc/test/*
+/src/data/urpc/valid/*
