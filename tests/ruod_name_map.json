@@ -1,0 +1,14 @@
+{
+  "holothurian": "holothurian",
+  "echinus": "echinus",
+  "scallop": "scallop",
+  "starfish": "starfish",
+  "Holothurian": "holothurian",
+  "Echinus": "echinus",
+  "Scallop": "scallop",
+  "Starfish": "starfish",
+  "sea_cucumber": "holothurian",
+  "sea-urchin": "echinus",
+  "sea_urchin": "echinus",
+  "seaurchin": "echinus"
+}

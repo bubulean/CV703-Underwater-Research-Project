@@ -1,7 +1,10 @@
 /src/data/duo/DUO/annotations/*
 /src/data/duo/DUO/images/*
-/src/data/uvot400/train/*
-/src/data/uvot400/test/*
-/src/data/urpc/train/*
-/src/data/urpc/test/*
-/src/data/urpc/valid/*
+/src/data/uvot400/*
+/src/data/urpc/*
+/src/data/RUOD/Environment_pic/*
+/src/data/RUOD/Environmet_ANN/*
+/src/data/RUOD/RUOD_ANN/*
+/src/data/RUOD/RUOD_pic/test/*
+/src/data/RUOD/RUOD_pic/train/*
+.venv
