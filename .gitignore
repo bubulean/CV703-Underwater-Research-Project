@@ -4,9 +4,10 @@
 /src/data/urpc/*
 /src/data/RUOD/Environment_pic/*
 /src/data/RUOD/Environmet_ANN/*
-/src/data/RUOD/RUOD_ANN/*
 /src/data/RUOD/RUOD_pic/test/*
 /src/data/RUOD/RUOD_pic/train/*
 /src/data/RUOD_filtered/RUOD_pic/test/*
 /src/data/RUOD_filtered/RUOD_pic/train/*
+src/data/RUOD_filtered_v2/RUOD_pic/test/*
+src/data/RUOD_filtered_v2/RUOD_pic/train/*
 .venv

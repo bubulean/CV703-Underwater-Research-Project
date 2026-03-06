@@ -1,0 +1,15 @@
+pHash overlap report
+A root: src/data/duo/DUO/images
+B root: src/data/RUOD_filtered_v2/RUOD_pic
+A images scanned: 7782
+B images scanned: 10866
+hash_size=8 highfreq_factor=4
+near-duplicate threshold (Hamming): 4
+
+Exact duplicate pairs: 0
+Near-duplicate pairs (<= 4): 0
+
+Files:
+- reports/duo_ruod_filtered_v2_phash_matches_exact.csv
+- reports/duo_ruod_filtered_v2_phash_matches_near.csv
+- reports/duo_ruod_filtered_v2_phash_examples.json
