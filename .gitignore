@@ -1,5 +1,6 @@
 /src/data/duo/DUO/annotations/*
 /src/data/duo/DUO/images/*
+/src/data/duo/DUO/labels/*
 /src/data/uvot400/*
 /src/data/urpc/*
 /src/data/RUOD/Environment_pic/*
@@ -10,4 +11,5 @@
 /src/data/RUOD_filtered/RUOD_pic/train/*
 src/data/RUOD_filtered_v2/RUOD_pic/test/*
 src/data/RUOD_filtered_v2/RUOD_pic/train/*
+src/data/RUOD_filtered_v2/labels/*
 .venv

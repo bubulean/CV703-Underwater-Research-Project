@@ -3,7 +3,7 @@ To download the datasets:
 
 - [DUO Dataset](https://github.com/chongweiliu/DUO)
 - [RUOD Dataset](https://github.com/xiaoDetection/RUOD)
-
+### Removing Duplicates In The Dataset (w/ Threshold = 4)
 RUOD has around 3k images that are in DUO as well. So, we need to filter those out first. Run this code:
 ```py
 python tests/filter_ruod_overlap.py \
@@ -37,6 +37,37 @@ python tests/dedup_phash.py \
   --b src/data/RUOD_filtered_v2/RUOD_pic \
   --threshold 4 \
   --out reports/duo_ruod_filtered_v2_phash
+```
+
+### Converting Annotations from COCO to YOLO
+- For DUO:
+```py
+python src/utils/coco_to_yolo.py \
+  --coco src/data/duo/DUO/annotations/instances_train.json \
+  --images_dir src/data/duo/DUO/images/train \
+  --out_labels src/data/duo/DUO/labels/train \
+  --id_mode contiguous0
+
+python src/utils/coco_to_yolo.py \
+  --coco src/data/duo/DUO/annotations/instances_test.json \
+  --images_dir src/data/duo/DUO/images/test \
+  --out_labels src/data/duo/DUO/labels/test \
+  --id_mode contiguous0
+```
+
+- For RUOD:
+```py
+python src/utils/coco_to_yolo.py \
+  --coco src/data/RUOD_filtered_v2/RUOD_ANN/instances_train.json \
+  --images_dir src/data/RUOD_filtered_v2/RUOD_pic/train \
+  --out_labels src/data/RUOD_filtered_v2/labels/train \
+  --id_mode contiguous0
+
+python src/utils/coco_to_yolo.py \
+  --coco src/data/RUOD_filtered_v2/RUOD_ANN/instances_test.json \
+  --images_dir src/data/RUOD_filtered_v2/RUOD_pic/test \
+  --out_labels src/data/RUOD_filtered_v2/labels/test \
+  --id_mode contiguous0
 ```
 //////////////
 
