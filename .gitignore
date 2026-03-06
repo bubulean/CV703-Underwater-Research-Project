@@ -7,6 +7,6 @@
 /src/data/RUOD/RUOD_ANN/*
 /src/data/RUOD/RUOD_pic/test/*
 /src/data/RUOD/RUOD_pic/train/*
-/srcs/data/RUOD_filtered/RUOD_pic/test/*
-/srcs/data/RUOD_filtered/RUOD_pic/train/*
+/src/data/RUOD_filtered/RUOD_pic/test/*
+/src/data/RUOD_filtered/RUOD_pic/train/*
 .venv

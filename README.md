@@ -3,6 +3,25 @@ To download the datasets:
 [DUO Dataset](https://github.com/chongweiliu/DUO)
 [RUOD Dataset](https://github.com/xiaoDetection/RUOD)
 
+RUOD has around 3k images that are in DUO as well. So, we need to filter those out first. Run this code:
+
+```shell
+python tests/filter_ruod_overlap.py \
+  --ruod_root src/data/RUOD \
+  --exact_csv reports/duo_ruod_phash_matches_exact.csv \
+  --near_csv reports/duo_ruod_phash_matches_near.csv \
+  --remove_near --near_thr 4 \
+  --out_root src/data/RUOD_filtered
+```
+
+Then verify that there are no longer any duplicates:
+```shell
+python tests/dedup_phash.py \
+  --a src/data/duo/DUO/images \
+  --b src/data/RUOD_filtered/RUOD_pic \
+  --threshold 4 \
+  --out reports/duo_ruod_filtered_phash
+```
 //////////////
 
 We are no longer using these, but im keeping here just in case: [REMOVE LATER]
