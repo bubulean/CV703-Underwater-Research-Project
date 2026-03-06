@@ -1,4 +1,206 @@
 {
-  "exact": [],
-  "near": []
+  "exact": [
+    {
+      "a": "src/data/duo/DUO/images/test/100.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/003185.jpg",
+      "hamming": 0
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/1000.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/001949.jpg",
+      "hamming": 0
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/1002.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/001368.jpg",
+      "hamming": 0
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/1003.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/002041.jpg",
+      "hamming": 0
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/1005.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/002916.jpg",
+      "hamming": 0
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/1006.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/003827.jpg",
+      "hamming": 0
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/1007.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/001105.jpg",
+      "hamming": 0
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/1009.jpg",
+      "b": "src/data/RUOD/RUOD_pic/test/003833.jpg",
+      "hamming": 0
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/1011.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/003177.jpg",
+      "hamming": 0
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/1012.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/002604.jpg",
+      "hamming": 0
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/1014.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/003183.jpg",
+      "hamming": 0
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/1021.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/000271.jpg",
+      "hamming": 0
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/1023.jpg",
+      "b": "src/data/RUOD/RUOD_pic/test/003847.jpg",
+      "hamming": 0
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/1025.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/001276.jpg",
+      "hamming": 0
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/1027.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/000365.jpg",
+      "hamming": 0
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/1028.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/003150.jpg",
+      "hamming": 0
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/1030.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/002740.jpg",
+      "hamming": 0
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/1031.jpg",
+      "b": "src/data/RUOD/RUOD_pic/test/002556.jpg",
+      "hamming": 0
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/1033.jpg",
+      "b": "src/data/RUOD/RUOD_pic/test/003439.jpg",
+      "hamming": 0
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/1035.jpg",
+      "b": "src/data/RUOD/RUOD_pic/test/003706.jpg",
+      "hamming": 0
+    }
+  ],
+  "near": [
+    {
+      "a": "src/data/duo/DUO/images/test/1039.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/001922.jpg",
+      "hamming": 2
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/1050.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/003712.jpg",
+      "hamming": 2
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/1066.jpg",
+      "b": "src/data/RUOD/RUOD_pic/test/001546.jpg",
+      "hamming": 2
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/200.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/002057.jpg",
+      "hamming": 2
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/208.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/003313.jpg",
+      "hamming": 2
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/21.jpg",
+      "b": "src/data/RUOD/RUOD_pic/test/003341.jpg",
+      "hamming": 2
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/218.jpg",
+      "b": "src/data/RUOD/RUOD_pic/test/001313.jpg",
+      "hamming": 2
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/239.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/002045.jpg",
+      "hamming": 2
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/255.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/001471.jpg",
+      "hamming": 2
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/273.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/004727.jpg",
+      "hamming": 2
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/319.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/002092.jpg",
+      "hamming": 2
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/324.jpg",
+      "b": "src/data/RUOD/RUOD_pic/test/002005.jpg",
+      "hamming": 2
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/370.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/003555.jpg",
+      "hamming": 2
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/388.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/002163.jpg",
+      "hamming": 2
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/494.jpg",
+      "b": "src/data/RUOD/RUOD_pic/test/002066.jpg",
+      "hamming": 2
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/54.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/001077.jpg",
+      "hamming": 2
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/542.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/001275.jpg",
+      "hamming": 2
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/543.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/002924.jpg",
+      "hamming": 2
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/565.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/000030.jpg",
+      "hamming": 2
+    },
+    {
+      "a": "src/data/duo/DUO/images/test/604.jpg",
+      "b": "src/data/RUOD/RUOD_pic/train/000201.jpg",
+      "hamming": 2
+    }
+  ]
 }
