@@ -1,6 +1,5 @@
 import argparse
 from ultralytics import YOLO
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
@@ -10,6 +9,7 @@ def main():
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--device", default="0")
     ap.add_argument("--name", default="exp")
+    ap.add_argument("--project", default="runs/detect", help="output directory root")
     args = ap.parse_args()
 
     model = YOLO(args.model)
@@ -20,7 +20,8 @@ def main():
         batch=args.batch,
         device=args.device,
         workers=4,
-        name=args.name
+        name=args.name,
+        project=args.project,
     )
 
 if __name__ == "__main__":

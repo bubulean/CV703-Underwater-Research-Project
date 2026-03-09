@@ -1,8 +1,7 @@
-path: src/data/duo/DUO
+path: /home/buthaina.almulla/Documents/Spring2026/CV703_VisualRecog/Underwater-Project/CV703-Underwater-Project/src/data/duo/DUO
 train: images/train
 val: images/test
 test: images/test
-
 names:
   0: holothurian
   1: echinus

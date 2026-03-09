@@ -112,8 +112,8 @@ def main():
     ruod_train_json = ruod_root / "RUOD_ANN" / "instances_train.json"
     ruod_test_json  = ruod_root / "RUOD_ANN" / "instances_test.json"
 
-    out_train_img = out_root / "RUOD_pic" / "train"
-    out_test_img  = out_root / "RUOD_pic" / "test"
+    out_train_img = out_root / "images" / "train"
+    out_test_img  = out_root / "images" / "test"
 
     out_train_json = out_root / "RUOD_ANN" / "instances_train.json"
     out_test_json  = out_root / "RUOD_ANN" / "instances_test.json"

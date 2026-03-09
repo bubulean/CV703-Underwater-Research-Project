@@ -9,7 +9,7 @@
 /src/data/RUOD/RUOD_pic/train/*
 /src/data/RUOD_filtered/RUOD_pic/test/*
 /src/data/RUOD_filtered/RUOD_pic/train/*
-src/data/RUOD_filtered_v2/RUOD_pic/test/*
-src/data/RUOD_filtered_v2/RUOD_pic/train/*
+src/data/RUOD_filtered_v2/images/test/*
+src/data/RUOD_filtered_v2/images/train/*
 src/data/RUOD_filtered_v2/labels/*
 .venv

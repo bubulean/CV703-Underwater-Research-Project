@@ -34,7 +34,7 @@ Then verify again that there are no longer any near-duplicates:
 ```python
 python tests/dedup_phash.py \
   --a src/data/duo/DUO/images \
-  --b src/data/RUOD_filtered_v2/RUOD_pic \
+  --b src/data/RUOD_filtered_v2/images \
   --threshold 4 \
   --out reports/duo_ruod_filtered_v2_phash
 ```
@@ -59,13 +59,13 @@ python src/utils/coco_to_yolo.py \
 ```py
 python src/utils/coco_to_yolo.py \
   --coco src/data/RUOD_filtered_v2/RUOD_ANN/instances_train.json \
-  --images_dir src/data/RUOD_filtered_v2/RUOD_pic/train \
+  --images_dir src/data/RUOD_filtered_v2/images/train \
   --out_labels src/data/RUOD_filtered_v2/labels/train \
   --id_mode contiguous0
 
 python src/utils/coco_to_yolo.py \
   --coco src/data/RUOD_filtered_v2/RUOD_ANN/instances_test.json \
-  --images_dir src/data/RUOD_filtered_v2/RUOD_pic/test \
+  --images_dir src/data/RUOD_filtered_v2/images/test \
   --out_labels src/data/RUOD_filtered_v2/labels/test \
   --id_mode contiguous0
 ```

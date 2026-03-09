@@ -1,0 +1,216 @@
+loading annotations into memory...
+Done (t=0.01s)
+creating index...
+index created!
+[OK] wrote /home/buthaina.almulla/Documents/Spring2026/CV703_VisualRecog/Underwater-Project/CV703-Underwater-Project/experiments/results/exp_2026-03-09_19-04-41/eval/detr_duo_on_ruod/pred_shared4.json preds: 17913
+Loading and preparing results...
+DONE (t=0.14s)
+creating index...
+index created!
+Running per image evaluation...
+Evaluate annotation type *bbox*
+DONE (t=0.48s).
+Accumulating evaluation results...
+DONE (t=0.12s).
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.186
+ Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.360
+ Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.180
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.089
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.219
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.179
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.080
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.275
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.309
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.106
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.340
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.292
+
+
+Loading weights:   0%|          | 0/530 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 530/530 [00:00<00:00, 12926.94it/s]
+[1mDetrForObjectDetection LOAD REPORT[0m from: facebook/detr-resnet-50
+Key                                                            | Status     |                                                                                        
+---------------------------------------------------------------+------------+----------------------------------------------------------------------------------------
+model.backbone.model.layer2.0.downsample.1.num_batches_tracked | UNEXPECTED |                                                                                        
+model.backbone.model.layer4.0.downsample.1.num_batches_tracked | UNEXPECTED |                                                                                        
+model.backbone.model.layer3.0.downsample.1.num_batches_tracked | UNEXPECTED |                                                                                        
+model.backbone.model.layer1.0.downsample.1.num_batches_tracked | UNEXPECTED |                                                                                        
+class_labels_classifier.weight                                 | MISMATCH   | Reinit due to size mismatch - ckpt: torch.Size([92, 256]) vs model:torch.Size([5, 256])
+class_labels_classifier.bias                                   | MISMATCH   | Reinit due to size mismatch - ckpt: torch.Size([92]) vs model:torch.Size([5])          
+
+[3mNotes:
+- UNEXPECTED[3m	:can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISMATCH[3m	:ckpt weights were loaded, but they did not match the original empty weight shapes.[0m
+
+HF DETR eval:   0%|          | 0/176 [00:00<?, ?it/s]
+HF DETR eval:   1%|          | 1/176 [00:00<01:47,  1.62it/s]
+HF DETR eval:   1%|          | 2/176 [00:00<01:21,  2.15it/s]
+HF DETR eval:   2%|▏         | 3/176 [00:01<00:57,  3.00it/s]
+HF DETR eval:   2%|▏         | 4/176 [00:01<00:51,  3.32it/s]
+HF DETR eval:   3%|▎         | 5/176 [00:01<00:48,  3.51it/s]
+HF DETR eval:   3%|▎         | 6/176 [00:01<00:48,  3.52it/s]
+HF DETR eval:   4%|▍         | 7/176 [00:02<00:42,  4.02it/s]
+HF DETR eval:   5%|▍         | 8/176 [00:02<00:37,  4.45it/s]
+HF DETR eval:   5%|▌         | 9/176 [00:02<00:38,  4.37it/s]
+HF DETR eval:   6%|▌         | 10/176 [00:02<00:32,  5.06it/s]
+HF DETR eval:   6%|▋         | 11/176 [00:02<00:29,  5.60it/s]
+HF DETR eval:   7%|▋         | 12/176 [00:02<00:29,  5.57it/s]
+HF DETR eval:   7%|▋         | 13/176 [00:03<00:28,  5.65it/s]
+HF DETR eval:   8%|▊         | 14/176 [00:03<00:33,  4.77it/s]
+HF DETR eval:   9%|▊         | 15/176 [00:03<00:30,  5.34it/s]
+HF DETR eval:   9%|▉         | 16/176 [00:03<00:28,  5.56it/s]
+HF DETR eval:  10%|▉         | 17/176 [00:03<00:28,  5.54it/s]
+HF DETR eval:  10%|█         | 18/176 [00:04<00:33,  4.73it/s]
+HF DETR eval:  11%|█         | 19/176 [00:04<00:29,  5.32it/s]
+HF DETR eval:  11%|█▏        | 20/176 [00:04<00:33,  4.71it/s]
+HF DETR eval:  12%|█▏        | 21/176 [00:04<00:34,  4.52it/s]
+HF DETR eval:  12%|█▎        | 22/176 [00:05<00:38,  4.04it/s]
+HF DETR eval:  13%|█▎        | 23/176 [00:05<00:32,  4.65it/s]
+HF DETR eval:  14%|█▎        | 24/176 [00:05<00:30,  5.03it/s]
+HF DETR eval:  14%|█▍        | 25/176 [00:05<00:25,  5.90it/s]
+HF DETR eval:  15%|█▍        | 26/176 [00:05<00:27,  5.55it/s]
+HF DETR eval:  15%|█▌        | 27/176 [00:05<00:25,  5.95it/s]
+HF DETR eval:  16%|█▋        | 29/176 [00:06<00:21,  6.75it/s]
+HF DETR eval:  17%|█▋        | 30/176 [00:06<00:26,  5.46it/s]
+HF DETR eval:  18%|█▊        | 31/176 [00:06<00:25,  5.78it/s]
+HF DETR eval:  18%|█▊        | 32/176 [00:06<00:24,  5.84it/s]
+HF DETR eval:  19%|█▉        | 34/176 [00:07<00:24,  5.77it/s]
+HF DETR eval:  20%|█▉        | 35/176 [00:07<00:24,  5.75it/s]
+HF DETR eval:  20%|██        | 36/176 [00:07<00:21,  6.38it/s]
+HF DETR eval:  21%|██        | 37/176 [00:07<00:24,  5.66it/s]
+HF DETR eval:  22%|██▏       | 38/176 [00:07<00:28,  4.91it/s]
+HF DETR eval:  22%|██▏       | 39/176 [00:08<00:25,  5.42it/s]
+HF DETR eval:  23%|██▎       | 40/176 [00:08<00:24,  5.54it/s]
+HF DETR eval:  23%|██▎       | 41/176 [00:08<00:23,  5.71it/s]
+HF DETR eval:  24%|██▍       | 42/176 [00:08<00:21,  6.19it/s]
+HF DETR eval:  24%|██▍       | 43/176 [00:08<00:21,  6.18it/s]
+HF DETR eval:  25%|██▌       | 44/176 [00:08<00:19,  6.93it/s]
+HF DETR eval:  26%|██▌       | 45/176 [00:08<00:17,  7.52it/s]
+HF DETR eval:  26%|██▌       | 46/176 [00:09<00:23,  5.52it/s]
+HF DETR eval:  27%|██▋       | 47/176 [00:09<00:21,  5.87it/s]
+HF DETR eval:  27%|██▋       | 48/176 [00:09<00:21,  5.89it/s]
+HF DETR eval:  28%|██▊       | 49/176 [00:09<00:21,  5.92it/s]
+HF DETR eval:  28%|██▊       | 50/176 [00:09<00:25,  4.87it/s]
+HF DETR eval:  29%|██▉       | 51/176 [00:10<00:23,  5.40it/s]
+HF DETR eval:  30%|██▉       | 52/176 [00:10<00:22,  5.53it/s]
+HF DETR eval:  30%|███       | 53/176 [00:10<00:21,  5.64it/s]
+HF DETR eval:  31%|███       | 54/176 [00:10<00:20,  6.09it/s]
+HF DETR eval:  31%|███▏      | 55/176 [00:10<00:19,  6.34it/s]
+HF DETR eval:  32%|███▏      | 56/176 [00:10<00:19,  6.29it/s]
+HF DETR eval:  32%|███▏      | 57/176 [00:11<00:22,  5.36it/s]
+HF DETR eval:  33%|███▎      | 58/176 [00:11<00:19,  5.92it/s]
+HF DETR eval:  34%|███▎      | 59/176 [00:11<00:18,  6.26it/s]
+HF DETR eval:  34%|███▍      | 60/176 [00:11<00:18,  6.13it/s]
+HF DETR eval:  35%|███▍      | 61/176 [00:11<00:18,  6.15it/s]
+HF DETR eval:  35%|███▌      | 62/176 [00:11<00:22,  5.02it/s]
+HF DETR eval:  36%|███▌      | 63/176 [00:12<00:20,  5.54it/s]
+HF DETR eval:  36%|███▋      | 64/176 [00:12<00:22,  4.93it/s]
+HF DETR eval:  37%|███▋      | 65/176 [00:12<00:21,  5.21it/s]
+HF DETR eval:  38%|███▊      | 66/176 [00:12<00:23,  4.59it/s]
+HF DETR eval:  38%|███▊      | 67/176 [00:12<00:21,  5.15it/s]
+HF DETR eval:  39%|███▊      | 68/176 [00:13<00:23,  4.68it/s]
+HF DETR eval:  39%|███▉      | 69/176 [00:13<00:21,  4.91it/s]
+HF DETR eval:  40%|███▉      | 70/176 [00:13<00:19,  5.47it/s]
+HF DETR eval:  40%|████      | 71/176 [00:13<00:17,  5.92it/s]
+HF DETR eval:  41%|████      | 72/176 [00:13<00:16,  6.44it/s]
+HF DETR eval:  41%|████▏     | 73/176 [00:14<00:18,  5.53it/s]
+HF DETR eval:  42%|████▏     | 74/176 [00:14<00:21,  4.67it/s]
+HF DETR eval:  43%|████▎     | 75/176 [00:14<00:20,  4.94it/s]
+HF DETR eval:  43%|████▎     | 76/176 [00:14<00:17,  5.70it/s]
+HF DETR eval:  44%|████▍     | 77/176 [00:14<00:19,  5.19it/s]
+HF DETR eval:  44%|████▍     | 78/176 [00:15<00:23,  4.25it/s]
+HF DETR eval:  45%|████▍     | 79/176 [00:15<00:19,  4.86it/s]
+HF DETR eval:  45%|████▌     | 80/176 [00:15<00:21,  4.56it/s]
+HF DETR eval:  46%|████▌     | 81/176 [00:15<00:17,  5.39it/s]
+HF DETR eval:  47%|████▋     | 82/176 [00:15<00:17,  5.48it/s]
+HF DETR eval:  48%|████▊     | 84/176 [00:16<00:15,  6.07it/s]
+HF DETR eval:  48%|████▊     | 85/176 [00:16<00:14,  6.08it/s]
+HF DETR eval:  49%|████▉     | 86/176 [00:16<00:17,  5.01it/s]
+HF DETR eval:  49%|████▉     | 87/176 [00:16<00:16,  5.42it/s]
+HF DETR eval:  50%|█████     | 88/176 [00:16<00:17,  4.89it/s]
+HF DETR eval:  51%|█████     | 89/176 [00:17<00:16,  5.13it/s]
+HF DETR eval:  51%|█████     | 90/176 [00:17<00:16,  5.32it/s]
+HF DETR eval:  52%|█████▏    | 91/176 [00:17<00:15,  5.39it/s]
+HF DETR eval:  52%|█████▏    | 92/176 [00:17<00:15,  5.55it/s]
+HF DETR eval:  53%|█████▎    | 93/176 [00:17<00:14,  5.65it/s]
+HF DETR eval:  53%|█████▎    | 94/176 [00:18<00:15,  5.32it/s]
+HF DETR eval:  54%|█████▍    | 95/176 [00:18<00:13,  5.79it/s]
+HF DETR eval:  55%|█████▍    | 96/176 [00:18<00:13,  5.74it/s]
+HF DETR eval:  56%|█████▌    | 98/176 [00:18<00:13,  5.64it/s]
+HF DETR eval:  56%|█████▋    | 99/176 [00:18<00:13,  5.61it/s]
+HF DETR eval:  57%|█████▋    | 100/176 [00:19<00:12,  6.25it/s]
+HF DETR eval:  57%|█████▋    | 101/176 [00:19<00:14,  5.22it/s]
+HF DETR eval:  58%|█████▊    | 102/176 [00:19<00:14,  4.97it/s]
+HF DETR eval:  59%|█████▊    | 103/176 [00:19<00:13,  5.42it/s]
+HF DETR eval:  59%|█████▉    | 104/176 [00:19<00:13,  5.46it/s]
+HF DETR eval:  60%|█████▉    | 105/176 [00:20<00:12,  5.51it/s]
+HF DETR eval:  60%|██████    | 106/176 [00:20<00:14,  4.99it/s]
+HF DETR eval:  61%|██████    | 107/176 [00:20<00:13,  5.14it/s]
+HF DETR eval:  61%|██████▏   | 108/176 [00:20<00:12,  5.36it/s]
+HF DETR eval:  62%|██████▎   | 110/176 [00:20<00:10,  6.13it/s]
+HF DETR eval:  64%|██████▎   | 112/176 [00:21<00:09,  6.53it/s]
+HF DETR eval:  64%|██████▍   | 113/176 [00:21<00:11,  5.66it/s]
+HF DETR eval:  65%|██████▍   | 114/176 [00:21<00:09,  6.23it/s]
+HF DETR eval:  65%|██████▌   | 115/176 [00:21<00:11,  5.35it/s]
+HF DETR eval:  66%|██████▌   | 116/176 [00:21<00:10,  5.49it/s]
+HF DETR eval:  66%|██████▋   | 117/176 [00:22<00:10,  5.61it/s]
+HF DETR eval:  67%|██████▋   | 118/176 [00:22<00:09,  6.35it/s]
+HF DETR eval:  68%|██████▊   | 119/176 [00:22<00:09,  6.22it/s]
+HF DETR eval:  68%|██████▊   | 120/176 [00:22<00:08,  6.98it/s]
+HF DETR eval:  69%|██████▉   | 121/176 [00:22<00:09,  5.57it/s]
+HF DETR eval:  69%|██████▉   | 122/176 [00:22<00:09,  5.72it/s]
+HF DETR eval:  70%|██████▉   | 123/176 [00:23<00:09,  5.74it/s]
+HF DETR eval:  70%|███████   | 124/176 [00:23<00:07,  6.53it/s]
+HF DETR eval:  71%|███████   | 125/176 [00:23<00:09,  5.28it/s]
+HF DETR eval:  72%|███████▏  | 126/176 [00:23<00:09,  5.50it/s]
+HF DETR eval:  72%|███████▏  | 127/176 [00:23<00:07,  6.34it/s]
+HF DETR eval:  73%|███████▎  | 128/176 [00:23<00:07,  6.10it/s]
+HF DETR eval:  73%|███████▎  | 129/176 [00:24<00:08,  5.25it/s]
+HF DETR eval:  74%|███████▍  | 130/176 [00:24<00:08,  5.39it/s]
+HF DETR eval:  74%|███████▍  | 131/176 [00:24<00:08,  5.54it/s]
+HF DETR eval:  75%|███████▌  | 132/176 [00:24<00:07,  5.72it/s]
+HF DETR eval:  76%|███████▌  | 133/176 [00:24<00:08,  5.09it/s]
+HF DETR eval:  76%|███████▌  | 134/176 [00:25<00:08,  5.17it/s]
+HF DETR eval:  77%|███████▋  | 135/176 [00:25<00:08,  4.70it/s]
+HF DETR eval:  77%|███████▋  | 136/176 [00:25<00:07,  5.02it/s]
+HF DETR eval:  78%|███████▊  | 137/176 [00:25<00:08,  4.64it/s]
+HF DETR eval:  78%|███████▊  | 138/176 [00:25<00:07,  5.00it/s]
+HF DETR eval:  79%|███████▉  | 139/176 [00:26<00:07,  4.76it/s]
+HF DETR eval:  80%|███████▉  | 140/176 [00:26<00:07,  5.06it/s]
+HF DETR eval:  80%|████████  | 141/176 [00:26<00:07,  4.61it/s]
+HF DETR eval:  81%|████████  | 142/176 [00:26<00:06,  4.95it/s]
+HF DETR eval:  81%|████████▏ | 143/176 [00:27<00:07,  4.70it/s]
+HF DETR eval:  82%|████████▏ | 144/176 [00:27<00:07,  4.51it/s]
+HF DETR eval:  82%|████████▏ | 145/176 [00:27<00:06,  4.43it/s]
+HF DETR eval:  83%|████████▎ | 146/176 [00:27<00:06,  4.43it/s]
+HF DETR eval:  84%|████████▎ | 147/176 [00:27<00:06,  4.77it/s]
+HF DETR eval:  84%|████████▍ | 148/176 [00:28<00:06,  4.51it/s]
+HF DETR eval:  85%|████████▍ | 149/176 [00:28<00:06,  4.27it/s]
+HF DETR eval:  85%|████████▌ | 150/176 [00:28<00:05,  4.68it/s]
+HF DETR eval:  86%|████████▌ | 151/176 [00:28<00:04,  5.54it/s]
+HF DETR eval:  86%|████████▋ | 152/176 [00:28<00:04,  4.83it/s]
+HF DETR eval:  87%|████████▋ | 153/176 [00:29<00:04,  5.12it/s]
+HF DETR eval:  88%|████████▊ | 154/176 [00:29<00:04,  5.32it/s]
+HF DETR eval:  88%|████████▊ | 155/176 [00:29<00:03,  5.45it/s]
+HF DETR eval:  89%|████████▊ | 156/176 [00:29<00:04,  4.95it/s]
+HF DETR eval:  89%|████████▉ | 157/176 [00:29<00:04,  4.56it/s]
+HF DETR eval:  90%|████████▉ | 158/176 [00:30<00:04,  4.45it/s]
+HF DETR eval:  90%|█████████ | 159/176 [00:30<00:03,  4.44it/s]
+HF DETR eval:  91%|█████████ | 160/176 [00:30<00:03,  4.68it/s]
+HF DETR eval:  91%|█████████▏| 161/176 [00:30<00:03,  4.99it/s]
+HF DETR eval:  92%|█████████▏| 162/176 [00:31<00:02,  4.67it/s]
+HF DETR eval:  93%|█████████▎| 163/176 [00:31<00:02,  4.47it/s]
+HF DETR eval:  93%|█████████▎| 164/176 [00:31<00:02,  4.43it/s]
+HF DETR eval:  94%|█████████▍| 165/176 [00:31<00:02,  4.77it/s]
+HF DETR eval:  94%|█████████▍| 166/176 [00:31<00:02,  4.45it/s]
+HF DETR eval:  95%|█████████▍| 167/176 [00:32<00:01,  5.30it/s]
+HF DETR eval:  95%|█████████▌| 168/176 [00:32<00:01,  4.64it/s]
+HF DETR eval:  96%|█████████▌| 169/176 [00:32<00:01,  4.98it/s]
+HF DETR eval:  97%|█████████▋| 170/176 [00:32<00:01,  5.18it/s]
+HF DETR eval:  97%|█████████▋| 171/176 [00:32<00:00,  5.43it/s]
+HF DETR eval:  98%|█████████▊| 172/176 [00:33<00:00,  4.84it/s]
+HF DETR eval:  98%|█████████▊| 173/176 [00:33<00:00,  4.64it/s]
+HF DETR eval:  99%|█████████▉| 174/176 [00:33<00:00,  4.87it/s]
+HF DETR eval:  99%|█████████▉| 175/176 [00:33<00:00,  4.56it/s]
+HF DETR eval: 100%|██████████| 176/176 [00:34<00:00,  4.42it/s]
+HF DETR eval: 100%|██████████| 176/176 [00:34<00:00,  5.17it/s]
