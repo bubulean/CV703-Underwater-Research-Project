@@ -1,0 +1,5 @@
+
+Traceback (most recent call last):
+  File "/home/buthaina.almulla/Documents/Spring2026/CV703_VisualRecog/Underwater-Project/CV703-Underwater-Project/src/models/DETR/train_detr.py", line 19, in <module>
+    from src.enhance.enhancer import Enhancer
+ModuleNotFoundError: No module named 'src'
