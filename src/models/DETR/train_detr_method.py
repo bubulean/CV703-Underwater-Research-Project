@@ -124,20 +124,15 @@ def make_collate_fn(processor: DetrImageProcessor, enhancer: Enhancer):
         labels = [e["labels"][0] for e in raw_enc_list]
 
         # ---- enhanced images (Enhancer expects [0,1] floats, NOT normalized) ----
-        # Convert PIL -> float tensor [0,1] (CPU), run enhancer, convert back to PIL,
-        # then pass through processor to match DETR normalization.
+        # Convert PIL -> float tensor [0,1] using torchvision (avoids deprecated TypedStorage),
+        # run enhancer, convert back to PIL, then pass through processor for DETR normalization.
+        import torchvision.transforms.functional as TF
         enh_images = []
         for img in images:
-            x = torch.from_numpy(
-                (torch.ByteTensor(torch.ByteStorage.from_buffer(img.tobytes()))
-                 .view(img.size[1], img.size[0], 3)
-                 .numpy())
-            ).permute(2, 0, 1).float() / 255.0  # [3,H,W] in [0,1]
-            x = x.unsqueeze(0)  # [1,3,H,W]
+            x = TF.to_tensor(img.convert("RGB")).unsqueeze(0)  # [1,3,H,W] in [0,1]
             with torch.no_grad():
-                y = enhancer(x).clamp(0.0, 1.0).squeeze(0)  # [3,H,W]
-            y_np = (y.permute(1, 2, 0).cpu().numpy() * 255.0).astype("uint8")
-            enh_images.append(Image.fromarray(y_np))
+                y = enhancer(x).clamp(0.0, 1.0).squeeze(0)    # [3,H,W]
+            enh_images.append(TF.to_pil_image(y))
 
         enh_enc_list = [
             processor(images=img, return_tensors="pt")
@@ -163,21 +158,78 @@ def make_collate_fn(processor: DetrImageProcessor, enhancer: Enhancer):
 def backbone_last_feature(model: DetrForObjectDetection, pixel_values: torch.Tensor, pixel_mask: torch.Tensor) -> torch.Tensor:
     """
     Returns a [B,C,H,W] feature map from HF DETR backbone (last stage).
-    Works across transformers versions by checking common fields.
+
+    Handles all known transformers output shapes:
+      - transformers <=4.25 : out.feature_maps is a list of Tensors [B,C,H,W]
+      - transformers  4.26+ : out is a tuple of (feature_map_list, position_embedding_list)
+                              where feature_map_list is a list of [B,C,H,W] Tensors
+      - some builds         : out.last_hidden_state is [B, H*W, C] (encoder hidden state)
+
+    Falls back to encoder_last_hidden_state reshaped to [B,C,H,W] when backbone
+    output cannot be parsed — this is always available from the full model forward pass.
     """
     backbone = model.model.backbone
-
     out = backbone(pixel_values, pixel_mask)
-    # Common patterns across versions:
+
+    # Pattern 1: named attribute .feature_maps (transformers <= 4.25)
     if hasattr(out, "feature_maps") and out.feature_maps is not None:
-        return out.feature_maps[-1]
-    if isinstance(out, (list, tuple)) and len(out) > 0:
-        # some versions return list of feature maps
-        if isinstance(out[0], torch.Tensor):
-            return out[-1]
-    if hasattr(out, "0") and isinstance(out[0], torch.Tensor):
-        return out[-1]
-    raise RuntimeError("Could not extract backbone feature maps from this transformers version.")
+        fmaps = out.feature_maps
+        if isinstance(fmaps, (list, tuple)) and len(fmaps) > 0:
+            f = fmaps[-1]
+            if isinstance(f, torch.Tensor) and f.dim() == 4:
+                return f
+
+    # Pattern 2: tuple/list of (feature_maps, position_embeddings)
+    # Each element is itself a list; feature_maps = out[0]
+    if isinstance(out, (list, tuple)) and len(out) >= 1:
+        first = out[0]
+        # sub-list / sub-tuple of feature tensors
+        if isinstance(first, (list, tuple)) and len(first) > 0:
+            f = first[-1]
+            if isinstance(f, torch.Tensor) and f.dim() == 4:
+                return f
+        # flat list of tensors (older style)
+        if isinstance(first, torch.Tensor) and first.dim() == 4:
+            return out[-1] if isinstance(out[-1], torch.Tensor) else first
+
+    # Pattern 3: object with integer-keyed attributes (OrderedDict-like)
+    for key in ["0", 0]:
+        try:
+            val = out[key]
+            if isinstance(val, torch.Tensor) and val.dim() == 4:
+                # last item in the mapping
+                last = list(out.values())[-1] if hasattr(out, "values") else val
+                return last if isinstance(last, torch.Tensor) and last.dim() == 4 else val
+        except (KeyError, TypeError, IndexError):
+            pass
+
+    # Pattern 4: last_hidden_state [B, seq, C] -> reshape to [B, C, H, W]
+    if hasattr(out, "last_hidden_state") and out.last_hidden_state is not None:
+        h = out.last_hidden_state  # [B, H*W, C]
+        if h.dim() == 3:
+            B, L, C = h.shape
+            S = int(L ** 0.5)
+            if S * S == L:
+                return h.permute(0, 2, 1).reshape(B, C, S, S)
+
+    # Ultimate fallback: run full model forward (no labels) and use encoder output.
+    # This is always available and avoids the backbone API entirely.
+    with torch.no_grad():
+        full_out = model(pixel_values=pixel_values, pixel_mask=pixel_mask)
+    if hasattr(full_out, "encoder_last_hidden_state") and full_out.encoder_last_hidden_state is not None:
+        h = full_out.encoder_last_hidden_state  # [B, H*W, C]
+        if h.dim() == 3:
+            B, L, C = h.shape
+            S = int(L ** 0.5)
+            if S * S == L:
+                return h.permute(0, 2, 1).reshape(B, C, S, S)
+            # Non-square sequence: use as-is transposed [B, C, L]
+            return h.permute(0, 2, 1).unsqueeze(-1)
+
+    raise RuntimeError(
+        "backbone_last_feature: could not extract feature maps from this transformers version. "
+        f"Backbone output type: {type(out)}, attrs: {[a for a in dir(out) if not a.startswith('_')]}"
+    )
 
 
 def labels_to_device(labels: List[Dict[str, torch.Tensor]], device: torch.device) -> List[Dict[str, torch.Tensor]]:

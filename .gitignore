@@ -12,4 +12,5 @@
 src/data/RUOD_filtered_v2/images/test/*
 src/data/RUOD_filtered_v2/images/train/*
 src/data/RUOD_filtered_v2/labels/*
+experiments/results/exp_2026-03-24_14-33-24/*
 .venv

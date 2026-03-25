@@ -26,6 +26,7 @@ def main():
     ap.add_argument("--num_classes", type=int, required=True)
     ap.add_argument("--out_dir", required=True)
     ap.add_argument("--device", default="cuda")
+    ap.add_argument("--threshold", type=float, default=0.1)
     args = ap.parse_args()
 
     device = torch.device(args.device if torch.cuda.is_available() else "cpu")
@@ -69,7 +70,7 @@ def main():
 
         # original image size (H, W)
         target_sizes = torch.tensor([[image.size[1], image.size[0]]], device=device)
-        processed = processor.post_process_object_detection(outputs, target_sizes=target_sizes, threshold=0.0)[0]
+        processed = processor.post_process_object_detection(outputs, target_sizes=target_sizes, threshold=args.threshold)[0]
 
         boxes = processed["boxes"].detach().cpu().tolist()   # xyxy
         scores = processed["scores"].detach().cpu().tolist()

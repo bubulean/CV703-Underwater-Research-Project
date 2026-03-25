@@ -294,7 +294,15 @@ def main():
     ).to(device)
     model.train()
 
-    opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
+    param_dicts = [
+    {"params": [p for n, p in model.named_parameters()
+                if "class_labels_classifier" not in n and p.requires_grad]},
+    {"params": [p for n, p in model.named_parameters()
+                if "class_labels_classifier" in n and p.requires_grad],
+     "lr": 1e-4},   # 10× higher for the reinitialized head
+]
+
+    opt = torch.optim.AdamW(param_dicts, lr=1e-5, weight_decay=1e-4)
 
     enhancer = Enhancer(mode=args.enhancer_mode) if (args.use_cons or args.use_weighting) else None
 
