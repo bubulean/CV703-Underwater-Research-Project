@@ -295,14 +295,18 @@ def main():
     model.train()
 
     param_dicts = [
-    {"params": [p for n, p in model.named_parameters()
-                if "class_labels_classifier" not in n and p.requires_grad]},
-    {"params": [p for n, p in model.named_parameters()
-                if "class_labels_classifier" in n and p.requires_grad],
-     "lr": 1e-4},   # 10× higher for the reinitialized head
-]
+        {"params": [p for n, p in model.named_parameters()
+                    if "backbone" in n and p.requires_grad]},               # lr = args.lr (e.g. 1e-5)
+        {"params": [p for n, p in model.named_parameters()
+                    if "backbone" not in n and "class_labels_classifier" not in n
+                    and p.requires_grad], "lr": args.lr * 10},              # transformer: 1e-4
+        {"params": [p for n, p in model.named_parameters()
+                    if "class_labels_classifier" in n and p.requires_grad],
+        "lr": args.lr * 10},                                               # head: 1e-4
+    ]
 
-    opt = torch.optim.AdamW(param_dicts, lr=1e-5, weight_decay=1e-4)
+    # opt = torch.optim.AdamW(param_dicts, lr=1e-5, weight_decay=1e-4)
+    opt = torch.optim.AdamW(param_dicts, lr=args.lr, weight_decay=1e-4)
 
     enhancer = Enhancer(mode=args.enhancer_mode) if (args.use_cons or args.use_weighting) else None
 
@@ -337,13 +341,22 @@ def main():
 
             # ---- Optional pre-check: forward WITHOUT labels (no loss) ----
             # This helps catch NaN preds early (and avoids GIoU crash path).
-            with torch.no_grad():
-                out0 = model(pixel_values=pixel_values, pixel_mask=pixel_mask)
-                if (not torch.isfinite(out0.pred_boxes).all().item()) or (not torch.isfinite(out0.logits).all().item()):
-                    nan_pred += 1
-                    skipped += 1
-                    pbar.set_postfix({"skipped": skipped, "nan_pred": nan_pred, "bad_labels": bad_labels})
-                    continue
+        #    with torch.no_grad():
+        #        out0 = model(pixel_values=pixel_values, pixel_mask=pixel_mask)
+        #        if (not torch.isfinite(out0.pred_boxes).all().item()) or (not torch.isfinite(out0.logits).all().item()):
+        #            nan_pred += 1
+        #            skipped += 1
+        #            pbar.set_postfix({"skipped": skipped, "nan_pred": nan_pred, "bad_labels": bad_labels})
+        #            continue
+
+
+        # Only do the pre-check after warm-up
+            if ep > 0:
+                with torch.no_grad():
+                    out0 = model(pixel_values=pixel_values, pixel_mask=pixel_mask)
+                    if not torch.isfinite(out0.pred_boxes).all() or not torch.isfinite(out0.logits).all():
+                        nan_pred += 1; skipped += 1; continue
+                
 
             # ---- DETR supervised loss ----
             try:

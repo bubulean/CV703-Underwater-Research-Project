@@ -19,6 +19,62 @@ from src.losses.noise_weighting import weight_from_uncertainty
 
 
 # -------------------------
+# BUG 7 FIX: label sanity utilities (copied from train_detr.py)
+# train_detr_method.py was missing these, risking NaN/GIoU crashes
+# -------------------------
+def labels_are_valid(labels: List[Dict[str, torch.Tensor]]) -> bool:
+    for t in labels:
+        b = t.get("boxes", None)
+        if b is not None and b.numel() > 0:
+            if not torch.isfinite(b).all().item():
+                return False
+            if (b < 0).any().item() or (b > 1).any().item():
+                return False
+            if (b[:, 2:] <= 0).any().item():
+                return False
+        c = t.get("class_labels", None)
+        if c is not None and c.numel() > 0:
+            if not torch.isfinite(c.float()).all().item():
+                return False
+            if (c < 0).any().item():
+                return False
+    return True
+
+
+def sanitize_hf_labels(
+    labels: List[Dict[str, torch.Tensor]],
+    eps: float = 1e-6,
+) -> Tuple[List[Dict[str, torch.Tensor]], bool]:
+    out: List[Dict[str, torch.Tensor]] = []
+    for t in labels:
+        t2 = dict(t)
+        b = t2.get("boxes", None)
+        if b is not None and b.numel() > 0:
+            b = b.clone()
+            if not torch.isfinite(b).all():
+                return labels, False
+            if b.max().item() > 1.5:
+                return labels, False
+            b = b.clamp(0.0, 1.0)
+            b[:, 2] = torch.clamp(b[:, 2], min=eps, max=1.0)
+            b[:, 3] = torch.clamp(b[:, 3], min=eps, max=1.0)
+            b[:, 0] = b[:, 0].clamp(0.0, 1.0)
+            b[:, 1] = b[:, 1].clamp(0.0, 1.0)
+            t2["boxes"] = b
+        c = t2.get("class_labels", None)
+        if c is not None and c.numel() > 0:
+            if not torch.isfinite(c.float()).all():
+                return labels, False
+            if (c < 0).any():
+                return labels, False
+        out.append(t2)
+    return out, True
+
+
+
+
+
+# -------------------------
 # Dataset (COCO -> HF DETR)
 # -------------------------
 class CocoForHFDetr(Dataset):
@@ -285,7 +341,16 @@ def train_one_variant(
     ).to(dev)
     model.train()
 
-    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
+    param_dicts = [
+    {"params": [p for n, p in model.named_parameters()
+                if "backbone" in n and p.requires_grad]},
+    {"params": [p for n, p in model.named_parameters()
+                if "backbone" not in n and "class_labels_classifier" not in n
+                and p.requires_grad], "lr": lr * 10},
+    {"params": [p for n, p in model.named_parameters()
+                if "class_labels_classifier" in n and p.requires_grad], "lr": lr * 10},
+    ]
+    opt = torch.optim.AdamW(param_dicts, lr=lr, weight_decay=1e-4)
 
     os.makedirs(out_dir, exist_ok=True)
 
@@ -299,16 +364,46 @@ def train_one_variant(
             labels = labels_to_device(batch_dict["labels"], dev)
 
             # ---- DETR supervised loss (raw) ----
-            outputs = model(pixel_values=raw_pixel_values, pixel_mask=raw_pixel_mask, labels=labels)
-            L_det = outputs.loss
+        #    outputs = model(pixel_values=raw_pixel_values, pixel_mask=raw_pixel_mask, labels=labels)
+        #    L_det = outputs.loss
+
+
+            # BUG 7 FIX: label sanity check before forward pass
+            labels, ok = sanitize_hf_labels(labels)
+            if not ok or not labels_are_valid(labels):
+                pbar.set_postfix({"skipped": "bad_labels"})
+                continue
+
+            # ---- DETR supervised loss (raw) ----
+            try:
+                outputs = model(pixel_values=raw_pixel_values, pixel_mask=raw_pixel_mask, labels=labels)
+                L_det = outputs.loss
+            except ValueError:
+                pbar.set_postfix({"skipped": "giou_crash"})
+                continue
+
+            if not torch.isfinite(L_det).item():
+                pbar.set_postfix({"skipped": "nan_loss"})
+                continue
 
             # ---- Consistency + weighting use raw vs enhanced backbone features ----
             L_cons = torch.tensor(0.0, device=dev)
             w_mean = torch.tensor(1.0, device=dev)
 
             if use_cons or use_weighting:
-                fr = backbone_last_feature(model, raw_pixel_values, raw_pixel_mask)
-                fe = backbone_last_feature(model, enh_pixel_values, enh_pixel_mask)
+                # Reuse encoder features already computed in the supervised forward pass
+                # instead of re-running the backbone (Bug 8 fix)
+                if hasattr(outputs, "encoder_last_hidden_state") and outputs.encoder_last_hidden_state is not None:
+                    fr = outputs.encoder_last_hidden_state
+                else:
+                    fr = backbone_last_feature(model, raw_pixel_values, raw_pixel_mask)
+
+                with torch.no_grad():
+                    out_enh = model(pixel_values=enh_pixel_values, pixel_mask=enh_pixel_mask)
+                if hasattr(out_enh, "encoder_last_hidden_state") and out_enh.encoder_last_hidden_state is not None:
+                    fe = out_enh.encoder_last_hidden_state
+                else:
+                    fe = backbone_last_feature(model, enh_pixel_values, enh_pixel_mask)
 
                 if use_cons:
                     L_cons = feature_l2_consistency(fr, fe)
