@@ -1,0 +1,8 @@
+{
+  "RUN_ID": "20260330_110005",
+  "DUO_ROOT": "/home/abdulla.alshehhi/visual_project/CV703-Underwater-Project/src/data/duo/DUO",
+  "RUOD_ROOT": "/home/abdulla.alshehhi/visual_project/CV703-Underwater-Project/src/data/RUOD_filtered_v2",
+  "DETR_EPOCHS": 30,
+  "BATCH": 2,
+  "LR": 1e-05
+}
