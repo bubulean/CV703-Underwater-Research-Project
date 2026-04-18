@@ -6,7 +6,7 @@ To download the datasets:
 ### Removing Duplicates In The Dataset (w/ Threshold = 4)
 RUOD has around 3k images that are in DUO as well. So, we need to filter those out first. Run this code:
 ```py
-python tests/filter_ruod_overlap.py \
+python cleanup_dataset/filter_ruod_overlap.py \
   --ruod_root src/data/RUOD \
   --exact_csv reports/duo_ruod_phash_matches_exact.csv \
   --out_root src/data/RUOD_filtered
@@ -14,7 +14,7 @@ python tests/filter_ruod_overlap.py \
 
 Then verify that there are no longer any exact-duplicates:
 ```python
-python tests/dedup_phash.py \
+python cleanup_dataset/dedup_phash.py \
   --a src/data/duo/DUO/images \
   --b src/data/RUOD_filtered/RUOD_pic \
   --threshold 4 \
@@ -22,7 +22,7 @@ python tests/dedup_phash.py \
 ```
 Then remove any near-duplicate:
 ```python
-python tests/filter_ruod_overlap.py \
+python cleanup_dataset/filter_ruod_overlap.py \
   --ruod_root src/data/RUOD_filtered \
   --exact_csv reports/duo_ruod_filtered_phash_matches_exact.csv \
   --near_csv reports/duo_ruod_filtered_phash_matches_near.csv \
@@ -32,7 +32,7 @@ python tests/filter_ruod_overlap.py \
 
 Then verify again that there are no longer any near-duplicates:
 ```python
-python tests/dedup_phash.py \
+python cleanup_dataset/dedup_phash.py \
   --a src/data/duo/DUO/images \
   --b src/data/RUOD_filtered_v2/images \
   --threshold 4 \
@@ -69,9 +69,3 @@ python src/utils/coco_to_yolo.py \
   --out_labels src/data/RUOD_filtered_v2/labels/test \
   --id_mode contiguous0
 ```
-//////////////
-
-[REMOVE LATER] We are no longer using these, but im keeping here just in case: 
-- [URPC Dataset](https://www.kaggle.com/datasets/lywang777/urpc2020)
-
-- [UVOT400 Dataset](https://github.com/BasitAlawode/UVOT400?tab=readme-ov-file#our-dataset-uvot400)

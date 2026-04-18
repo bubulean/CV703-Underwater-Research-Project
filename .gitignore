@@ -14,3 +14,13 @@ src/data/RUOD_filtered_v2/images/train/*
 src/data/RUOD_filtered_v2/labels/*
 experiments/results/exp_2026-03-24_14-33-24/*
 .venv
+experiments/yolov8s.pt
+experiments/yolov26n.pt
+experiments/results/exp_2026-03-09_19-04-41
+experiments/results/exp_2026-03-10_22-55-03
+experiments/results/exp_2026-03-10_23-05-28
+experiments/results/exp_2026-03-24_14-33-24
+experiments/results/exp_2026-03-24_18-32-52
+experiments/results/exp_2026-03-26_10-28-25
+experiments/results/exp_2026-03-31_18-48-17
+experiments/results/exp_20260416_020604
