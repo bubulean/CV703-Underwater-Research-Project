@@ -1,8 +1,9 @@
 /src/data/duo/DUO/annotations/*
 /src/data/duo/DUO/images/*
 /src/data/duo/DUO/labels/*
-/src/data/uvot400/*
-/src/data/urpc/*
+src/data/uvot400/*
+src/data/urpc/*
+experiments/00_master_experiment.ipynb
 /src/data/RUOD/Environment_pic/*
 /src/data/RUOD/Environmet_ANN/*
 /src/data/RUOD/RUOD_pic/test/*
@@ -15,7 +16,7 @@ src/data/RUOD_filtered_v2/labels/*
 experiments/results/exp_2026-03-24_14-33-24/*
 .venv
 experiments/yolov8s.pt
-experiments/yolov26n.pt
+experiments/yolo26n.pt
 experiments/results/exp_2026-03-09_19-04-41
 experiments/results/exp_2026-03-10_22-55-03
 experiments/results/exp_2026-03-10_23-05-28
@@ -24,3 +25,5 @@ experiments/results/exp_2026-03-24_18-32-52
 experiments/results/exp_2026-03-26_10-28-25
 experiments/results/exp_2026-03-31_18-48-17
 experiments/results/exp_20260416_020604
+
+
