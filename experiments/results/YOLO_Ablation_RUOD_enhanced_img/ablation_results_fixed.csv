@@ -1,0 +1,5 @@
+variant,mAP,AP50
+yolo_baseline,0.232,0.367
+yolo_cons_only,0.23,0.36
+yolo_weight_only,0.229,0.358
+yolo_full,0.238,0.374

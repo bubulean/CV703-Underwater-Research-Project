@@ -1,0 +1,220 @@
+<svg width="980" height="600" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="a"  viewBox="0 0 8 6" refX="7" refY="3" markerWidth="7" markerHeight="5" orient="auto"><path d="M0 0L8 3L0 6Z" fill="#444"/></marker>
+    <marker id="ap" viewBox="0 0 8 6" refX="7" refY="3" markerWidth="7" markerHeight="5" orient="auto"><path d="M0 0L8 3L0 6Z" fill="#7D3C98"/></marker>
+    <marker id="ab" viewBox="0 0 8 6" refX="7" refY="3" markerWidth="7" markerHeight="5" orient="auto"><path d="M0 0L8 3L0 6Z" fill="#1A5276"/></marker>
+    <marker id="ao" viewBox="0 0 8 6" refX="7" refY="3" markerWidth="7" markerHeight="5" orient="auto"><path d="M0 0L8 3L0 6Z" fill="#B7500A"/></marker>
+    <marker id="ag" viewBox="0 0 8 6" refX="7" refY="3" markerWidth="7" markerHeight="5" orient="auto"><path d="M0 0L8 3L0 6Z" fill="#1E8449"/></marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="980" height="600" fill="#F8F9FA" rx="10"/>
+
+  <!-- Title -->
+  <text x="490" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#111">
+    Cross-Domain Robustness + Noise-Aware Consistency Training — Implementation Details
+  </text>
+
+  <!-- Column headers -->
+  <rect x="10"  y="32" width="460" height="26" rx="6" fill="#EDE0F5" stroke="#7D3C98" stroke-width="1.5"/>
+  <text x="240" y="49" text-anchor="middle" font-size="12" font-weight="bold" fill="#6C3483">YOLO (YOLOv8s)</text>
+
+  <rect x="510" y="32" width="460" height="26" rx="6" fill="#D6EAF8" stroke="#1A5276" stroke-width="1.5"/>
+  <text x="740" y="49" text-anchor="middle" font-size="12" font-weight="bold" fill="#1A5276">DETR (ResNet-50)</text>
+
+  <!-- Column divider -->
+  <line x1="490" y1="28" x2="490" y2="540" stroke="#C8C8C8" stroke-width="1.2" stroke-dasharray="6,4"/>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!--  YOLO  (left column, all x ∈ [10, 470])                       -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <!-- INPUT: x (raw) -->
+  <rect x="10" y="74" width="74" height="28" rx="5" fill="#D5F5E3" stroke="#1E8449" stroke-width="1.5"/>
+  <text x="47" y="92" text-anchor="middle" font-size="11" font-weight="bold" fill="#196F3D">x (raw)</text>
+
+  <!-- Enhancer dashed arrow down to x_e -->
+  <line x1="47" y1="102" x2="47" y2="202" stroke="#1E8449" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#ag)"/>
+  <rect x="14" y="154" width="66" height="18" rx="3" fill="white" stroke="#1E8449" stroke-width="0.8"/>
+  <text x="47" y="167" text-anchor="middle" font-size="9" fill="#1E8449">E(·) = CLAHE</text>
+
+  <!-- INPUT: x_e -->
+  <rect x="10" y="202" width="74" height="28" rx="5" fill="#D5F5E3" stroke="#1E8449" stroke-width="1.5"/>
+  <text x="47" y="221" text-anchor="middle" font-size="10" font-weight="bold" fill="#196F3D">x_e = E(x)</text>
+
+  <!-- GT label y -->
+  <rect x="163" y="55" width="46" height="20" rx="4" fill="#FEFEFE" stroke="#888" stroke-width="1"/>
+  <text x="186" y="69" text-anchor="middle" font-size="10" fill="#555">y (GT)</text>
+  <line x1="186" y1="75" x2="186" y2="83" stroke="#777" stroke-width="1.3" marker-end="url(#a)"/>
+
+  <!-- Full YOLO D_θ box -->
+  <rect x="100" y="68" width="210" height="46" rx="7" fill="#EDE0F5" stroke="#7D3C98" stroke-width="2"/>
+  <text x="205" y="88" text-anchor="middle" font-size="12" font-weight="bold" fill="#6C3483">Full YOLO D_θ</text>
+  <text x="205" y="103" text-anchor="middle" font-size="10" fill="#7D3C98">detection forward  +  labels y</text>
+  <!-- arrow x → Full YOLO -->
+  <line x1="84" y1="88" x2="100" y2="88" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+  <!-- arrow Full YOLO → L_det -->
+  <line x1="310" y1="91" x2="332" y2="91" stroke="#7D3C98" stroke-width="1.5" marker-end="url(#ap)"/>
+  <rect x="332" y="79" width="54" height="24" rx="5" fill="#EDE0F5" stroke="#7D3C98" stroke-width="1.5"/>
+  <text x="359" y="95" text-anchor="middle" font-size="12" font-weight="bold" fill="#6C3483">L_det</text>
+
+  <!-- Backbone [0:9] for raw x — SEPARATE re-forward, with grad -->
+  <rect x="100" y="150" width="210" height="42" rx="7" fill="#F4ECF7" stroke="#9B59B6" stroke-width="1.5"/>
+  <text x="205" y="168" text-anchor="middle" font-size="11" font-weight="bold" fill="#7D3C98">Backbone [layers 0–9]</text>
+  <text x="205" y="182" text-anchor="middle" font-size="10" fill="#9B59B6">separate re-forward  ·  with grad</text>
+  <!-- arrow x → Backbone raw (L-shape) -->
+  <polyline points="47,102 47,171 100,171" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+  <!-- arrow Backbone raw → f_raw -->
+  <line x1="310" y1="171" x2="332" y2="171" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="337" y="175" font-size="12" font-style="italic" font-weight="bold" fill="#333">f_raw</text>
+
+  <!-- Backbone [0:9] for x_e — no_grad, dashed border -->
+  <rect x="100" y="210" width="210" height="42" rx="7" fill="#F4ECF7" stroke="#9B59B6" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="205" y="228" text-anchor="middle" font-size="11" font-weight="bold" fill="#7D3C98">Backbone [layers 0–9]</text>
+  <text x="205" y="242" text-anchor="middle" font-size="10" fill="#9B59B6">no_grad</text>
+  <!-- arrow x_e → Backbone enh -->
+  <line x1="84" y1="216" x2="100" y2="216" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+  <!-- arrow Backbone enh → f_e -->
+  <line x1="310" y1="231" x2="332" y2="231" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="337" y="235" font-size="12" font-style="italic" font-weight="bold" fill="#333">f_e</text>
+
+  <!-- Vertical trunk collecting f_raw and f_e, routing to loss boxes -->
+  <line x1="388" y1="175" x2="388" y2="370" stroke="#999" stroke-width="1.2"/>
+  <circle cx="388" cy="175" r="3.5" fill="#999"/>
+  <circle cx="388" cy="235" r="3.5" fill="#999"/>
+  <!-- horizontal from trunk to Consistency top -->
+  <polyline points="388,295 235,295 235,308" stroke="#1A5276" stroke-width="1.3" fill="none" marker-end="url(#ab)"/>
+  <!-- horizontal from trunk to Weighting top -->
+  <polyline points="388,370 235,370 235,353" stroke="#B7500A" stroke-width="1.3" fill="none" marker-end="url(#ao)"/>
+
+  <!-- CONSISTENCY box (YOLO) -->
+  <rect x="100" y="308" width="270" height="40" rx="7" fill="#D6EAF8" stroke="#1A5276" stroke-width="2"/>
+  <text x="235" y="325" text-anchor="middle" font-size="11" font-weight="bold" fill="#1A5276">L_cons  =  ‖ f_raw − f_e ‖²</text>
+  <text x="235" y="339" text-anchor="middle" font-size="10" fill="#2471A3">feature L2 consistency  (λ · L_cons added to total)</text>
+
+  <!-- WEIGHTING box (YOLO) -->
+  <rect x="100" y="358" width="270" height="40" rx="7" fill="#FDEBD0" stroke="#B7500A" stroke-width="2"/>
+  <text x="235" y="375" text-anchor="middle" font-size="11" font-weight="bold" fill="#784212">w = g( Disagree(f_raw, f_e) )</text>
+  <text x="235" y="389" text-anchor="middle" font-size="10" fill="#B7500A">feature-level uncertainty  →  scales L_det</text>
+
+  <!-- w → L_det feedback arrow (dashed, going up-right) -->
+  <polyline points="100,378 82,378 82,91 332,91" stroke="#B7500A" stroke-width="1.3" stroke-dasharray="5,3" fill="none" marker-end="url(#ao)"/>
+  <text x="76" y="225" text-anchor="middle" font-size="10" fill="#B7500A" font-weight="bold" transform="rotate(-90,76,225)">× w</text>
+
+  <!-- NOTE: separate re-forward -->
+  <rect x="10" y="418" width="460" height="22" rx="5" fill="#FEF9E7" stroke="#F0B27A" stroke-width="1"/>
+  <text x="240" y="433" text-anchor="middle" font-size="10" fill="#784212">
+    ⚠  f_raw computed via a separate backbone re-forward — NOT reused from the detection forward
+  </text>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!--  DETR  (right column, all x ∈ [510, 970])                     -->
+  <!--  offset = +500 from YOLO coordinates                          -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <!-- INPUT: x (raw) -->
+  <rect x="510" y="74" width="74" height="28" rx="5" fill="#D5F5E3" stroke="#1E8449" stroke-width="1.5"/>
+  <text x="547" y="92" text-anchor="middle" font-size="11" font-weight="bold" fill="#196F3D">x (raw)</text>
+
+  <!-- Enhancer dashed arrow down to x_e -->
+  <line x1="547" y1="102" x2="547" y2="202" stroke="#1E8449" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#ag)"/>
+  <rect x="514" y="154" width="66" height="18" rx="3" fill="white" stroke="#1E8449" stroke-width="0.8"/>
+  <text x="547" y="167" text-anchor="middle" font-size="9" fill="#1E8449">E(·) = CLAHE</text>
+
+  <!-- INPUT: x_e -->
+  <rect x="510" y="202" width="74" height="28" rx="5" fill="#D5F5E3" stroke="#1E8449" stroke-width="1.5"/>
+  <text x="547" y="221" text-anchor="middle" font-size="10" font-weight="bold" fill="#196F3D">x_e = E(x)</text>
+
+  <!-- GT label y -->
+  <rect x="663" y="55" width="46" height="20" rx="4" fill="#FEFEFE" stroke="#888" stroke-width="1"/>
+  <text x="686" y="69" text-anchor="middle" font-size="10" fill="#555">y (GT)</text>
+  <line x1="686" y1="75" x2="686" y2="83" stroke="#777" stroke-width="1.3" marker-end="url(#a)"/>
+
+  <!-- Full DETR D_θ (raw, with labels) -->
+  <rect x="600" y="68" width="210" height="46" rx="7" fill="#D6EAF8" stroke="#1A5276" stroke-width="2"/>
+  <text x="705" y="88" text-anchor="middle" font-size="12" font-weight="bold" fill="#1A5276">Full DETR D_θ</text>
+  <text x="705" y="103" text-anchor="middle" font-size="10" fill="#1A5276">detection forward  +  labels y</text>
+  <!-- arrow x → Full DETR -->
+  <line x1="584" y1="88" x2="600" y2="88" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+  <!-- arrow Full DETR → L_det -->
+  <line x1="810" y1="83" x2="832" y2="83" stroke="#1A5276" stroke-width="1.5" marker-end="url(#ab)"/>
+  <rect x="832" y="72" width="54" height="24" rx="5" fill="#D6EAF8" stroke="#1A5276" stroke-width="1.5"/>
+  <text x="859" y="88" text-anchor="middle" font-size="12" font-weight="bold" fill="#1A5276">L_det</text>
+
+  <!-- Full DETR → f_r (secondary output, encoder hidden state, REUSED from same forward) -->
+  <line x1="810" y1="103" x2="832" y2="118" stroke="#1A5276" stroke-width="1.5" marker-end="url(#ab)"/>
+  <text x="837" y="131" font-size="12" font-style="italic" font-weight="bold" fill="#1A5276">f_r</text>
+  <!-- annotation -->
+  <rect x="852" y="118" width="106" height="28" rx="4" fill="#EBF5FB" stroke="#1A5276" stroke-width="0.8"/>
+  <text x="905" y="130" text-anchor="middle" font-size="8.5" fill="#1A5276">encoder_last_hidden_state</text>
+  <text x="905" y="141" text-anchor="middle" font-size="8.5" fill="#2ECC71" font-weight="bold">reused from detection fwd</text>
+
+  <!-- Full DETR D_θ (enhanced x_e, no labels, no_grad) — dashed border -->
+  <rect x="600" y="202" width="210" height="46" rx="7" fill="#D6EAF8" stroke="#1A5276" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="705" y="222" text-anchor="middle" font-size="12" font-weight="bold" fill="#1A5276">Full DETR D_θ</text>
+  <text x="705" y="237" text-anchor="middle" font-size="10" fill="#1A5276">no labels  ·  no_grad</text>
+  <!-- arrow x_e → Full DETR enh -->
+  <line x1="584" y1="216" x2="600" y2="216" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+  <!-- arrow Full DETR enh → f_e -->
+  <line x1="810" y1="225" x2="832" y2="225" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="837" y="229" font-size="12" font-style="italic" font-weight="bold" fill="#333">f_e</text>
+  <!-- annotation -->
+  <rect x="852" y="216" width="106" height="20" rx="4" fill="#EBF5FB" stroke="#1A5276" stroke-width="0.8"/>
+  <text x="905" y="230" text-anchor="middle" font-size="8.5" fill="#1A5276">encoder_last_hidden_state</text>
+
+  <!-- Vertical trunk for DETR: f_r at y≈128, f_e at y≈225 -->
+  <line x1="888" y1="131" x2="888" y2="370" stroke="#999" stroke-width="1.2"/>
+  <circle cx="888" cy="131" r="3.5" fill="#999"/>
+  <circle cx="888" cy="229" r="3.5" fill="#999"/>
+  <!-- horizontal from trunk to Consistency top -->
+  <polyline points="888,295 735,295 735,308" stroke="#1A5276" stroke-width="1.3" fill="none" marker-end="url(#ab)"/>
+  <!-- horizontal from trunk to Weighting top -->
+  <polyline points="888,370 735,370 735,353" stroke="#B7500A" stroke-width="1.3" fill="none" marker-end="url(#ao)"/>
+
+  <!-- CONSISTENCY box (DETR) -->
+  <rect x="600" y="308" width="270" height="40" rx="7" fill="#D6EAF8" stroke="#1A5276" stroke-width="2"/>
+  <text x="735" y="325" text-anchor="middle" font-size="11" font-weight="bold" fill="#1A5276">L_cons  =  ‖ f_r − f_e ‖²</text>
+  <text x="735" y="339" text-anchor="middle" font-size="10" fill="#2471A3">feature L2 consistency  (λ · L_cons added to total)</text>
+
+  <!-- WEIGHTING box (DETR) -->
+  <rect x="600" y="358" width="270" height="40" rx="7" fill="#FDEBD0" stroke="#B7500A" stroke-width="2"/>
+  <text x="735" y="375" text-anchor="middle" font-size="11" font-weight="bold" fill="#784212">w = g( Disagree(f_r, f_e) )</text>
+  <text x="735" y="389" text-anchor="middle" font-size="10" fill="#B7500A">feature-level uncertainty  →  scales L_det</text>
+
+  <!-- w → L_det feedback (DETR) -->
+  <polyline points="600,378 582,378 582,83 832,83" stroke="#B7500A" stroke-width="1.3" stroke-dasharray="5,3" fill="none" marker-end="url(#ao)"/>
+  <text x="576" y="225" text-anchor="middle" font-size="10" fill="#B7500A" font-weight="bold" transform="rotate(-90,576,225)">× w</text>
+
+  <!-- NOTE: encoder hidden state reused -->
+  <rect x="510" y="418" width="460" height="22" rx="5" fill="#EBF5FB" stroke="#85C1E9" stroke-width="1"/>
+  <text x="740" y="433" text-anchor="middle" font-size="10" fill="#1A5276">
+    ✓  f_r is the encoder_last_hidden_state reused from the supervised detection forward — no extra pass
+  </text>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!--  SHARED OBJECTIVE  (bottom, full width)                        -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <rect x="180" y="458" width="620" height="44" rx="8" fill="#FEF5E7" stroke="#D4AC0D" stroke-width="2"/>
+  <text x="490" y="476" text-anchor="middle" font-size="12" font-weight="bold" fill="#7D6608">
+    Final Objective (both models):
+  </text>
+  <text x="490" y="493" text-anchor="middle" font-size="13" font-weight="bold" fill="#784212">
+    L  =  w · L_det(p, y)  +  λ · L_cons
+  </text>
+
+  <!-- Arrows from both L_det boxes down to objective -->
+  <polyline points="359,103 359,445 490,445 490,458" stroke="#7D3C98" stroke-width="1.2" stroke-dasharray="4,3" fill="none" marker-end="url(#ap)"/>
+  <polyline points="859,96 859,445 490,445" stroke="#1A5276" stroke-width="1.2" stroke-dasharray="4,3" fill="none"/>
+
+  <!-- Caption row -->
+  <text x="490" y="522" text-anchor="middle" font-size="10" fill="#888">
+    Solid boxes = with grad path.  Dashed borders = no_grad.  Dashed arrows = gradient scaling (no extra backward).
+  </text>
+  <text x="490" y="537" text-anchor="middle" font-size="10" fill="#888">
+    Key difference: YOLO extracts features via a separate backbone re-forward; DETR reuses encoder hidden state from the supervised forward.
+  </text>
+</svg>
