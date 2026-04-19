@@ -1,30 +1,45 @@
-/src/data/duo/DUO/annotations/*
-/src/data/duo/DUO/images/*
-/src/data/duo/DUO/labels/*
-src/data/uvot400/*
-src/data/urpc/*
-experiments/00_master_experiment.ipynb
-/src/data/RUOD/Environment_pic/*
-/src/data/RUOD/Environmet_ANN/*
-/src/data/RUOD/RUOD_pic/test/*
-/src/data/RUOD/RUOD_pic/train/*
-/src/data/RUOD_filtered/RUOD_pic/test/*
-/src/data/RUOD_filtered/RUOD_pic/train/*
-src/data/RUOD_filtered_v2/images/test/*
+# Python 
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+
+# Datasets — structure tracked, data files ignored 
+src/data/duo/DUO/images/train/*
+src/data/duo/DUO/images/test/*
+!src/data/duo/DUO/images/train/.gitkeep
+!src/data/duo/DUO/images/test/.gitkeep
+
+src/data/duo/DUO/annotations/*
+!src/data/duo/DUO/annotations/.gitkeep
+
+src/data/duo/DUO/labels/train/*
+src/data/duo/DUO/labels/test/*
+!src/data/duo/DUO/labels/train/.gitkeep
+!src/data/duo/DUO/labels/test/.gitkeep
+
 src/data/RUOD_filtered_v2/images/train/*
-src/data/RUOD_filtered_v2/labels/*
-experiments/results/exp_2026-03-24_14-33-24/*
-.venv
+src/data/RUOD_filtered_v2/images/test/*
+!src/data/RUOD_filtered_v2/images/train/.gitkeep
+!src/data/RUOD_filtered_v2/images/test/.gitkeep
+
+src/data/RUOD_filtered_v2/RUOD_ANN/*
+!src/data/RUOD_filtered_v2/RUOD_ANN/.gitkeep
+
+src/data/RUOD_filtered_v2/labels/train/*
+src/data/RUOD_filtered_v2/labels/test/*
+!src/data/RUOD_filtered_v2/labels/train/.gitkeep
+!src/data/RUOD_filtered_v2/labels/test/.gitkeep
+
+# unused dataset versions (not needed)
+src/data/RUOD/
+src/data/RUOD_filtered/
+
+# stale experiment output folders 
+experiments/results/
 experiments/yolov8s.pt
 experiments/yolo26n.pt
-results/YOLO_Ablation_DUO_No_Enhanced_Img
-checkpoints/yolo_duo_no_enhancedexperiments/results/exp_2026-03-09_19-04-41
-experiments/results/exp_2026-03-10_22-55-03
-experiments/results/exp_2026-03-10_23-05-28
-experiments/results/exp_2026-03-24_14-33-24
-experiments/results/exp_2026-03-24_18-32-52
-experiments/results/exp_2026-03-26_10-28-25
-experiments/results/exp_2026-03-31_18-48-17
-experiments/results/exp_20260416_020604
 
-
+# misc
+.DS_Store
+*.ipynb_checkpoints
