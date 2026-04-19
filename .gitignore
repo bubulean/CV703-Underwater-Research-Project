@@ -17,6 +17,8 @@ experiments/results/exp_2026-03-24_14-33-24/*
 .venv
 experiments/yolov8s.pt
 experiments/yolo26n.pt
+experiments/results/YOLO_Ablation_DUO_No_Enhanced_Img/
+experiments/checkpoints_duo_no_enhanced/
 experiments/results/exp_2026-03-09_19-04-41
 experiments/results/exp_2026-03-10_22-55-03
 experiments/results/exp_2026-03-10_23-05-28
