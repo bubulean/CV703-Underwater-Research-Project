@@ -32,6 +32,7 @@
 - [Inference / Evaluation](#inference--evaluation)
 - [Training from Scratch](#training-from-scratch)
 - [Robustness Evaluation](#robustness-evaluation)
+- [Label Noise Audit](#label-noise-audit)
 - [Key Results](#key-results)
 - [Contact](#contact)
 
@@ -91,7 +92,8 @@ CV703-Underwater-Project/
 │   ├── 05_corruptions_robustness_curves.ipynb
 │   ├── 06_detr_method_ablations.ipynb
 │   ├── 07_yolo_method_ablation_study.ipynb
-│   └── 08_results_visualizations.ipynb
+│   ├── 08_results_visualizations.ipynb
+│   └── 09_label_noise_audit.ipynb
 ├── results/
 │   ├── DETR_Baselines/
 │   ├── DETR_Ablations/
@@ -99,7 +101,8 @@ CV703-Underwater-Project/
 │   ├── YOLO_Ablation_DUO/
 │   ├── YOLO_Ablation_RUOD/
 │   ├── YOLO_Corruptions/
-│   └── figs/
+│   ├── figs/
+│   └── label_noise_audit/
 └── src/
     ├── data/
     │   ├── duo/DUO/
@@ -320,6 +323,7 @@ Each evaluation script writes:
 | `06_detr_method_ablations.ipynb`         | DETR ablation training and evaluation |
 | `07_yolo_method_ablation_study.ipynb`    | YOLO ablation training and evaluation |
 | `08_results_visualizations.ipynb`        | Paper figures and tables              |
+| `09_label_noise_audit.ipynb`             | Label noise audit (auto-scan → review → adjusted mAP) |
 
 </details>
 
@@ -386,6 +390,55 @@ This notebook generates corrupted versions of the DUO test set at severity level
 * blur
 
 and evaluates the chosen detector on each.
+
+</details>
+
+
+
+## Label Noise Audit
+
+<details open>
+<summary><b>Click to expand / collapse</b></summary>
+
+```bash
+jupyter notebook experiments/09_label_noise_audit.ipynb
+```
+
+A four-section interactive audit pipeline for identifying label noise in the evaluation sets:
+
+**Section 1 — Auto-scan**  
+Scans all `results/` eval folders (except corruptions and `YOLO_Ablation_DUO_No_Enhanced_Img`) for high-confidence unmatched predictions (score ≥ 0.30, IoU < 0.10 with any GT box). Saves `auto_scan_summary.csv`.
+
+**Section 2 — Reviewer split**  
+Top 120 images by unmatched-prediction count are split round-robin across three reviewers (A / B / C), deduplicating on physical filename so no image is assigned twice.
+
+**Section 3 — Interactive review widget**  
+Each reviewer opens the widget for their queue. For each image:
+- GT boxes are drawn in class colors (no text labels)
+- Unmatched model predictions are drawn in yellow
+- A dropdown selects which prediction box to inspect
+- A dropdown assigns one of five verdicts: `CONFIRMED_UNLABELLED`, `GT_MISLABEL`, `CLASS_CONFUSION`, `FALSE_POSITIVE`, `AMBIGUOUS`
+- An optional free-text notes field
+- Findings are appended to `findings_reviewer_X.csv`
+
+**Section 4 — Merge and analysis**  
+Merges all reviewer CSVs, plots verdict distributions, and computes:
+
+| Output | Description |
+| - | - |
+| `adjusted_metrics.csv` | Full-test mAP after patching GT with confirmed missing annotations |
+| `adjusted_metrics_subset.csv` | mAP on audited images only (original vs patched), with ΔmAP |
+| `label_noise_rates.csv` | Missing-label and mislabel rates vs both full test set and audited subset |
+
+**Verdict taxonomy**
+
+| Verdict | Meaning |
+| - | - |
+| `CONFIRMED_UNLABELLED` | Real object, missing from GT entirely |
+| `GT_MISLABEL` | Wrong class assigned in GT annotation |
+| `CLASS_CONFUSION` | Correct GT box, model predicted wrong class |
+| `FALSE_POSITIVE` | Model hallucination — nothing there |
+| `AMBIGUOUS` | Unclear / reviewer uncertain |
 
 </details>
 

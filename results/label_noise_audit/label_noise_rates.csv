@@ -1,0 +1,5 @@
+class,GT_full,GT_subset,confirmed_missing,gt_mislabels,missing_rate_full_%,missing_rate_subset_%,mislabel_rate_full_%,mislabel_rate_subset_%
+holothurian,15480,268,50,13,0.32,18.66,0.08,4.85
+echinus,63584,1009,279,0,0.44,27.65,0.0,0.0
+scallop,14704,540,194,0,1.32,35.93,0.0,0.0
+starfish,19400,339,91,0,0.47,26.84,0.0,0.0
