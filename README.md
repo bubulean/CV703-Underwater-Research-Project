@@ -86,17 +86,17 @@ CV703-Underwater-Project/
 │   │   ├── duo.yaml
 │   │   └── ruod_filtered_v2.yaml
 │   ├── 01_dedup_and_dataset_stats.ipynb
-│   ├── 02_yolov8_baselines.ipynb
-│   ├── 03_detr_baselines.ipynb
-│   ├── 04_cross_domain_eval_shared4.ipynb
-│   ├── 05_corruptions_robustness_curves.ipynb
-│   ├── 06_detr_method_ablations.ipynb
-│   ├── 07_yolo_method_ablation_study.ipynb
-│   ├── 08_results_visualizations.ipynb
-│   └── 09_label_noise_audit.ipynb
+│   ├── 02_detr_baselines.ipynb
+│   ├── 03_cross_domain_eval_shared4.ipynb
+│   ├── 04_corruptions_robustness_curves.ipynb
+│   ├── 05_detr_method_ablations.ipynb
+│   ├── 06_yolo_method_ablation_study.ipynb
+│   ├── 07_results_visualizations.ipynb
+│   └── 08_label_noise_audit.ipynb
 ├── results/
 │   ├── DETR_Baselines/
 │   ├── DETR_Ablations/
+│   ├── DETR_Ablations_RUOD/
 │   ├── DETR_Corruptions/
 │   ├── YOLO_Ablation_DUO/
 │   ├── YOLO_Ablation_RUOD/
@@ -316,14 +316,13 @@ Each evaluation script writes:
 | Notebook                                 | Purpose                               |
 | - | - |
 | `01_dedup_and_dataset_stats.ipynb`       | Dataset deduplication and statistics  |
-| `02_yolov8_baselines.ipynb`              | YOLO baseline training                |
-| `03_detr_baselines.ipynb`                | DETR baseline training                |
-| `04_cross_domain_eval_shared4.ipynb`     | Cross-domain and in-domain evaluation |
-| `05_corruptions_robustness_curves.ipynb` | Corruption robustness curves          |
-| `06_detr_method_ablations.ipynb`         | DETR ablation training and evaluation |
-| `07_yolo_method_ablation_study.ipynb`    | YOLO ablation training and evaluation |
-| `08_results_visualizations.ipynb`        | Paper figures and tables              |
-| `09_label_noise_audit.ipynb`             | Label noise audit (auto-scan → review → adjusted mAP) |
+| `02_detr_baselines.ipynb`                | DETR baseline training                |
+| `03_cross_domain_eval_shared4.ipynb`     | Cross-domain and in-domain evaluation |
+| `04_corruptions_robustness_curves.ipynb` | Corruption robustness curves          |
+| `05_detr_method_ablations.ipynb`         | DETR ablation training and evaluation |
+| `06_yolo_method_ablation_study.ipynb`    | YOLO ablation training and evaluation |
+| `07_results_visualizations.ipynb`        | Paper figures and tables              |
+| `08_label_noise_audit.ipynb`             | Label noise audit (auto-scan → review → adjusted mAP) |
 
 </details>
 
@@ -366,8 +365,8 @@ python src/models/YOLO/train_yolo.py \
 
 ### Method ablations
 
-* **DETR**: `06_detr_method_ablations.ipynb`
-* **YOLO**: `07_yolo_method_ablation_study.ipynb`
+* **DETR**: `05_detr_method_ablations.ipynb`
+* **YOLO**: `06_yolo_method_ablation_study.ipynb`
 
 </details>
 
@@ -379,7 +378,7 @@ python src/models/YOLO/train_yolo.py \
 <summary><b>Click to expand / collapse</b></summary>
 
 ```bash
-jupyter notebook experiments/05_corruptions_robustness_curves.ipynb
+jupyter notebook experiments/04_corruptions_robustness_curves.ipynb
 ```
 
 This notebook generates corrupted versions of the DUO test set at severity levels **1–5** for:
@@ -401,7 +400,7 @@ and evaluates the chosen detector on each.
 <summary><b>Click to expand / collapse</b></summary>
 
 ```bash
-jupyter notebook experiments/09_label_noise_audit.ipynb
+jupyter notebook experiments/08_label_noise_audit.ipynb
 ```
 
 A four-section interactive audit pipeline for identifying label noise in the evaluation sets:

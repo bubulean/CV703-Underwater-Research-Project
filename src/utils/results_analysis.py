@@ -19,6 +19,8 @@ VARIANT_LABELS = {
     "yolo_weight_only": "Weight Only", "yolo_full": "Full",
     "baseline": "Baseline", "cons_only": "Cons Only",
     "weight_only": "Weight Only", "full": "Full",
+    "ruod_baseline": "Baseline", "ruod_cons_only": "Cons Only",
+    "ruod_weight_only": "Weight Only", "ruod_full": "Full",
 }
 VARIANT_COLORS = ["#4C72B0", "#55A868", "#C44E52", "#8172B2"]
 CORRUPTIONS    = ["attenuation", "haze", "turbidity", "blur"]
@@ -79,6 +81,12 @@ def load_results(results_dir: str) -> dict:
         m, a = _metrics(f"{r}/DETR_Ablations/eval/duo_{v}/metrics.json")
         detr_abl[v] = {"mAP": m, "AP50": a}
 
+    # DETR ablations (RUOD→DUO cross-domain)
+    detr_abl_ruod = {}
+    for v in ["ruod_baseline", "ruod_cons_only", "ruod_weight_only", "ruod_full"]:
+        m, a = _metrics(f"{r}/DETR_Ablations_RUOD/{v}/metrics.json")
+        detr_abl_ruod[v] = {"mAP": m, "AP50": a}
+
     # YOLO ablation CSVs
     def _yolo_csv(path):
         df = pd.read_csv(path)
@@ -101,6 +109,16 @@ def load_results(results_dir: str) -> dict:
                                        "severity": s, "mAP": m, "AP50": a})
     detr_rob = pd.DataFrame(detr_rob_rows)
 
+    detr_ruod_rob_rows = []
+    for corr in CORRUPTIONS:
+        for s in SEVERITIES:
+            p = f"{r}/DETR_Corruptions/eval/detr_ruod/{corr}_s{s}/metrics.json"
+            if os.path.exists(p):
+                m, a = _metrics(p)
+                detr_ruod_rob_rows.append({"model": "detr_ruod", "corruption": corr,
+                                            "severity": s, "mAP": m, "AP50": a})
+    detr_ruod_rob = pd.DataFrame(detr_ruod_rob_rows)
+
     # YOLO training curves (results.csv per variant)
     training = {}
     for split, base in [("DUO",  f"{r}/YOLO_Ablation_DUO"),
@@ -117,13 +135,15 @@ def load_results(results_dir: str) -> dict:
                 vname = VARIANT_LABELS.get(os.path.basename(vdir.rstrip("/")), "")
                 training[split][vname] = df[col].values
 
-    DETR_CLEAN = detr_base["detr_duo_on_duo"]["mAP"]
-    YOLO_CLEAN = yolo_duo[yolo_duo["variant"] == "Baseline"]["in_mAP"].values[0]
+    DETR_CLEAN      = detr_base["detr_duo_on_duo"]["mAP"]
+    DETR_RUOD_CLEAN = detr_base["detr_ruod_on_ruod"]["mAP"]
+    YOLO_CLEAN      = yolo_duo[yolo_duo["variant"] == "Baseline"]["in_mAP"].values[0]
 
-    return dict(res=r, detr_base=detr_base, detr_abl=detr_abl,
+    return dict(res=r, detr_base=detr_base, detr_abl=detr_abl, detr_abl_ruod=detr_abl_ruod,
                 yolo_duo=yolo_duo, yolo_ruod=yolo_ruod,
-                yolo_rob=yolo_rob, detr_rob=detr_rob,
-                training=training, DETR_CLEAN=DETR_CLEAN, YOLO_CLEAN=YOLO_CLEAN)
+                yolo_rob=yolo_rob, detr_rob=detr_rob, detr_ruod_rob=detr_ruod_rob,
+                training=training, DETR_CLEAN=DETR_CLEAN,
+                DETR_RUOD_CLEAN=DETR_RUOD_CLEAN, YOLO_CLEAN=YOLO_CLEAN)
 
 
 # ── Section 2: Baselines ──────────────────────────────────────────────────────
@@ -228,12 +248,27 @@ def _detr_abl_df(data: dict) -> pd.DataFrame:
     ])
 
 
+def _detr_abl_ruod_df(data: dict) -> pd.DataFrame:
+    ruod_in = data["detr_base"]["detr_ruod_on_ruod"]["mAP"]
+    return pd.DataFrame([
+        {"Variant": VARIANT_LABELS[v], "Cross mAP": d["mAP"], "Cross AP50": d["AP50"],
+         "In mAP (ref)": ruod_in,
+         "Retention %": round(d["mAP"] / ruod_in * 100, 1),
+         "ΔmAP": round(d["mAP"] - data["detr_abl_ruod"]["ruod_baseline"]["mAP"], 4)}
+        for v, d in data["detr_abl_ruod"].items()
+    ])
+
+
 def _unified_df(data: dict) -> pd.DataFrame:
-    detr_df = _detr_abl_df(data)
-    rows = [{"Model": "DETR", "Direction": "DUO→RUOD", "Variant": r["Variant"],
-             "Cross mAP": r["Cross mAP"], "Cross AP50": r["Cross AP50"],
-             "Retention %": r["Retention %"], "ΔmAP": r["ΔmAP"]}
-            for _, r in detr_df.iterrows()]
+    rows = []
+    for _, r in _detr_abl_df(data).iterrows():
+        rows.append({"Model": "DETR", "Direction": "DUO→RUOD", "Variant": r["Variant"],
+                     "Cross mAP": r["Cross mAP"], "Cross AP50": r["Cross AP50"],
+                     "Retention %": r["Retention %"], "ΔmAP": r["ΔmAP"]})
+    for _, r in _detr_abl_ruod_df(data).iterrows():
+        rows.append({"Model": "DETR", "Direction": "RUOD→DUO", "Variant": r["Variant"],
+                     "Cross mAP": r["Cross mAP"], "Cross AP50": r["Cross AP50"],
+                     "Retention %": r["Retention %"], "ΔmAP": r["ΔmAP"]})
     for df, direction in [(data["yolo_duo"], "DUO→RUOD"), (data["yolo_ruod"], "RUOD→DUO")]:
         for _, r in df.iterrows():
             rows.append({"Model": "YOLO", "Direction": direction, "Variant": r["variant"],
@@ -243,32 +278,50 @@ def _unified_df(data: dict) -> pd.DataFrame:
 
 
 def table_detr_ablations(data: dict):
-    df = _detr_abl_df(data)
-    display(df.style
-            .format({"Cross mAP":"{:.4f}","Cross AP50":"{:.4f}",
-                     "In mAP (ref)":"{:.4f}","Retention %":"{:.1f}","ΔmAP":"{:+.4f}"})
+    fmt = {"Cross mAP":"{:.4f}","Cross AP50":"{:.4f}",
+           "In mAP (ref)":"{:.4f}","Retention %":"{:.1f}","ΔmAP":"{:+.4f}"}
+    df_duo  = _detr_abl_df(data)
+    df_ruod = _detr_abl_ruod_df(data)
+    display(df_duo.style.format(fmt)
             .background_gradient(subset=["Cross mAP","Retention %"], cmap="YlGn")
-            .set_caption("Table 3 — DETR ablations DUO→RUOD  |  In-domain ref = DUO→DUO baseline"))
-    return df
+            .set_caption("Table 3a — DETR ablations DUO→RUOD  |  In-domain ref = DUO→DUO"))
+    display(df_ruod.style.format(fmt)
+            .background_gradient(subset=["Cross mAP","Retention %"], cmap="YlGn")
+            .set_caption("Table 3b — DETR ablations RUOD→DUO  |  In-domain ref = RUOD→RUOD"))
+    return df_duo
 
 
 def plot_detr_ablations(data: dict, save_dir: str | None = None):
-    df = table_detr_ablations(data)
-    in_map = data["detr_base"]["detr_duo_on_duo"]["mAP"]  # same for all variants
-    fig, ax = plt.subplots(figsize=(9, 4.5))
-    x, w = np.arange(len(df)), 0.35
-    b1 = ax.bar(x - w/2, df["Cross mAP"], width=w, color=VARIANT_COLORS,
-                edgecolor="white", alpha=0.9, label="Cross mAP")
-    b2 = ax.bar(x + w/2, [in_map] * len(df), width=w, color=VARIANT_COLORS,
-                edgecolor="white", alpha=0.45, hatch="//", label="In mAP (ref)")
-    for bar in list(b1) + list(b2):
-        _label_bars(ax, [bar], "{:.3f}", 0.004)
-    ax.set_xticks(x); ax.set_xticklabels(df["Variant"])
-    ax.set_ylabel("mAP@[.5:.95]")
-    ax.set_title("DETR Method Ablations — Cross vs In-Domain (DUO→RUOD)", fontweight="bold")
-    ax.set_ylim(0, in_map * 1.2)
-    ax.legend(frameon=False, fontsize=9)
-    _grid(ax)
+    duo_df  = table_detr_ablations(data)
+    ruod_df = _detr_abl_ruod_df(data)
+
+    # Normalise both to the same column names as YOLO DataFrames
+    def _norm(df):
+        return pd.DataFrame({
+            "variant": df["Variant"],
+            "mAP":     df["Cross mAP"],
+            "in_mAP":  df["In mAP (ref)"],
+        })
+
+    configs = [(_norm(duo_df), "DUO→RUOD"), (_norm(ruod_df), "RUOD→DUO")]
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+    for ax, (dfi, title) in zip(axes, configs):
+        x, w = np.arange(len(dfi)), 0.35
+        b1 = ax.bar(x - w/2, dfi["mAP"],    width=w, color=VARIANT_COLORS,
+                    edgecolor="white", alpha=0.9, label="Cross mAP")
+        b2 = ax.bar(x + w/2, dfi["in_mAP"], width=w, color=VARIANT_COLORS,
+                    edgecolor="white", alpha=0.45, hatch="//", label="In mAP")
+        for bar in list(b1) + list(b2):
+            _label_bars(ax, [bar], "{:.3f}", 0.004)
+        ax.set_xticks(x)
+        ax.set_xticklabels(dfi["variant"], rotation=15, fontsize=9)
+        ax.set_title(title, fontweight="bold")
+        ax.set_ylabel("mAP@[.5:.95]")
+        ax.set_ylim(0, max(dfi["in_mAP"].max(), dfi["mAP"].max()) * 1.2)
+        ax.legend(frameon=False, fontsize=9)
+        _grid(ax)
+
+    plt.suptitle("DETR Method Ablations — Cross vs In-Domain mAP", fontweight="bold", fontsize=13)
     plt.tight_layout()
     _save(fig, save_dir, "fig_detr_ablations.png")
     plt.show()
@@ -328,19 +381,22 @@ def plot_retention_scatter(data: dict, save_dir: str | None = None):
 
 # ── Section 7: Corruption robustness ─────────────────────────────────────────
 def plot_corruption_curves(data: dict, save_dir: str | None = None):
-    yr, dr = data["yolo_rob"], data["detr_rob"]
-    yc, dc = data["YOLO_CLEAN"], data["DETR_CLEAN"]
+    yr, dr, drr = data["yolo_rob"], data["detr_rob"], data["detr_ruod_rob"]
+    yc, dc, drc = data["YOLO_CLEAN"], data["DETR_CLEAN"], data["DETR_RUOD_CLEAN"]
     fig, axes = plt.subplots(2, 2, figsize=(14, 9))
     for ax, corr in zip(axes.flatten(), CORRUPTIONS):
-        ys = yr[yr.corruption==corr].sort_values("severity")
-        ds = dr[dr.corruption==corr].sort_values("severity")
-        ax.plot(ys.severity, ys.mAP, "o-",  color="#C44E52", lw=2, label="YOLO")
-        ax.plot(ds.severity, ds.mAP, "s--", color="#4C72B0", lw=2, label="DETR")
-        ax.axhline(yc, color="#C44E52", ls=":", alpha=0.5, lw=1.2, label="YOLO clean")
-        ax.axhline(dc, color="#4C72B0", ls=":", alpha=0.5, lw=1.2, label="DETR clean")
+        ys  = yr[yr.corruption==corr].sort_values("severity")
+        ds  = dr[dr.corruption==corr].sort_values("severity")
+        drs = drr[drr.corruption==corr].sort_values("severity")
+        ax.plot(ys.severity,  ys.mAP,  "o-",  color="#C44E52", lw=2, label="YOLO (DUO)")
+        ax.plot(ds.severity,  ds.mAP,  "s--", color="#4C72B0", lw=2, label="DETR (DUO)")
+        ax.plot(drs.severity, drs.mAP, "^:", color="#2CA02C",  lw=2, label="DETR (RUOD)")
+        ax.axhline(yc,  color="#C44E52", ls=":", alpha=0.4, lw=1.2)
+        ax.axhline(dc,  color="#4C72B0", ls=":", alpha=0.4, lw=1.2)
+        ax.axhline(drc, color="#2CA02C", ls=":", alpha=0.4, lw=1.2)
         ax.set_title(corr.capitalize(), fontweight="bold")
         ax.set_xlabel("Severity"); ax.set_ylabel("mAP@[.5:.95]")
-        ax.set_xticks(SEVERITIES); ax.set_ylim(0, max(yc, dc)*1.15)
+        ax.set_xticks(SEVERITIES); ax.set_ylim(0, max(yc, dc, drc)*1.15)
         ax.legend(frameon=False, fontsize=8.5)
         _grid(ax)
     plt.suptitle("Corruption Robustness — mAP vs Severity", fontweight="bold", fontsize=13)
@@ -350,14 +406,16 @@ def plot_corruption_curves(data: dict, save_dir: str | None = None):
 
 
 def plot_corruption_relative(data: dict, save_dir: str | None = None):
-    yr, dr = data["yolo_rob"], data["detr_rob"]
-    yc, dc = data["YOLO_CLEAN"], data["DETR_CLEAN"]
+    yr, dr, drr = data["yolo_rob"], data["detr_rob"], data["detr_ruod_rob"]
+    yc, dc, drc = data["YOLO_CLEAN"], data["DETR_CLEAN"], data["DETR_RUOD_CLEAN"]
     fig, axes = plt.subplots(2, 2, figsize=(14, 9), sharey=True)
     for ax, corr in zip(axes.flatten(), CORRUPTIONS):
-        ys = yr[yr.corruption==corr].sort_values("severity")
-        ds = dr[dr.corruption==corr].sort_values("severity")
-        ax.plot(ys.severity, ys.mAP/yc*100, "o-",  color="#C44E52", lw=2, label="YOLO")
-        ax.plot(ds.severity, ds.mAP/dc*100, "s--", color="#4C72B0", lw=2, label="DETR")
+        ys  = yr[yr.corruption==corr].sort_values("severity")
+        ds  = dr[dr.corruption==corr].sort_values("severity")
+        drs = drr[drr.corruption==corr].sort_values("severity")
+        ax.plot(ys.severity,  ys.mAP/yc*100,  "o-",  color="#C44E52", lw=2, label="YOLO (DUO)")
+        ax.plot(ds.severity,  ds.mAP/dc*100,  "s--", color="#4C72B0", lw=2, label="DETR (DUO)")
+        ax.plot(drs.severity, drs.mAP/drc*100, "^:", color="#2CA02C",  lw=2, label="DETR (RUOD)")
         ax.axhline(100, color="grey", ls=":", alpha=0.5)
         ax.set_title(corr.capitalize(), fontweight="bold")
         ax.set_xlabel("Severity"); ax.set_ylabel("% of clean mAP retained")
@@ -371,10 +429,11 @@ def plot_corruption_relative(data: dict, save_dir: str | None = None):
 
 
 def plot_corruption_heatmap(data: dict, save_dir: str | None = None):
-    fig, axes = plt.subplots(1, 2, figsize=(14, 4))
+    fig, axes = plt.subplots(1, 3, figsize=(20, 4))
     for ax, (rob, model, clean) in zip(axes, [
-        (data["detr_rob"], "DETR", data["DETR_CLEAN"]),
-        (data["yolo_rob"], "YOLO", data["YOLO_CLEAN"]),
+        (data["detr_rob"],     "DETR (DUO)",  data["DETR_CLEAN"]),
+        (data["detr_ruod_rob"],"DETR (RUOD)", data["DETR_RUOD_CLEAN"]),
+        (data["yolo_rob"],     "YOLO (DUO)",  data["YOLO_CLEAN"]),
     ]):
         pivot = rob.pivot(index="corruption", columns="severity", values="mAP")
         pivot.index = [c.capitalize() for c in pivot.index]
@@ -408,8 +467,8 @@ def plot_training_curves(data: dict, save_dir: str | None = None):
 def print_key_findings(data: dict):
     da, db = data["detr_abl"], data["detr_base"]
     yd, yruod = data["yolo_duo"], data["yolo_ruod"]
-    yr, dr = data["yolo_rob"], data["detr_rob"]
-    yc, dc = data["YOLO_CLEAN"], data["DETR_CLEAN"]
+    yr, dr, drr = data["yolo_rob"], data["detr_rob"], data["detr_ruod_rob"]
+    yc, dc, drc = data["YOLO_CLEAN"], data["DETR_CLEAN"], data["DETR_RUOD_CLEAN"]
 
     print("=" * 65)
     print("  KEY FINDINGS")
@@ -422,6 +481,16 @@ def print_key_findings(data: dict):
     print(f"  Best variant       : {VARIANT_LABELS[best_detr[0]]}  ({best_detr[1]['mAP']:.4f})")
     print(f"  Gain               : {best_detr[1]['mAP']-base_cross:+.4f}")
     print(f"  Retention (base)   : {base_cross/dc*100:.1f}%")
+
+    da_ruod = data["detr_abl_ruod"]
+    best_detr_ruod = max(da_ruod.items(), key=lambda x: x[1]["mAP"])
+    base_cross_ruod = da_ruod["ruod_baseline"]["mAP"]
+    print(f"\nDETR (RUOD→DUO):")
+    print(f"  Baseline cross mAP : {base_cross_ruod:.4f}")
+    print(f"  Best variant       : {VARIANT_LABELS[best_detr_ruod[0]]}  ({best_detr_ruod[1]['mAP']:.4f})")
+    print(f"  Gain               : {best_detr_ruod[1]['mAP']-base_cross_ruod:+.4f}")
+    print(f"  In-domain (RUOD)   : {drc:.4f}")
+    print(f"  Retention (base)   : {base_cross_ruod/drc*100:.1f}%")
 
     def _yolo_block(df, direction):
         base = df[df.variant == "Baseline"].iloc[0]
@@ -438,11 +507,13 @@ def print_key_findings(data: dict):
     _yolo_block(yruod, "RUOD→DUO")
 
     print(f"\nCorruption Robustness at Severity 5 (% of clean mAP):")
-    print(f"  {'Corruption':<14} {'DETR':>8} {'YOLO':>8}")
+    print(f"  {'Corruption':<14} {'DETR(DUO)':>10} {'DETR(RUOD)':>11} {'YOLO':>8}")
     for corr in CORRUPTIONS:
-        d = dr[(dr.corruption==corr)&(dr.severity==5)]["mAP"].values
-        y = yr[(yr.corruption==corr)&(yr.severity==5)]["mAP"].values
-        dp = f"{d[0]/dc*100:.1f}%" if len(d) else "N/A"
-        yp = f"{y[0]/yc*100:.1f}%" if len(y) else "N/A"
-        print(f"  {corr.capitalize():<14} {dp:>8} {yp:>8}")
+        d   = dr[(dr.corruption==corr)&(dr.severity==5)]["mAP"].values
+        dru = drr[(drr.corruption==corr)&(drr.severity==5)]["mAP"].values
+        y   = yr[(yr.corruption==corr)&(yr.severity==5)]["mAP"].values
+        dp  = f"{d[0]/dc*100:.1f}%"   if len(d)   else "N/A"
+        drp = f"{dru[0]/drc*100:.1f}%" if len(dru) else "N/A"
+        yp  = f"{y[0]/yc*100:.1f}%"   if len(y)   else "N/A"
+        print(f"  {corr.capitalize():<14} {dp:>10} {drp:>11} {yp:>8}")
     print()
